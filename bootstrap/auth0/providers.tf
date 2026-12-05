@@ -4,7 +4,7 @@ terraform {
   required_providers {
     auth0 = {
       source  = "auth0/auth0"
-      version = "1.63.0"
+      version = "1.64.0"
     }
     bitwarden-secrets = {
       source  = "bitwarden/bitwarden-secrets"
@@ -12,7 +12,7 @@ terraform {
     }
     cloudflare = {
       source  = "cloudflare/cloudflare"
-      version = "5.29.0"
+      version = "5.30.0"
     }
     random = {
       source  = "hashicorp/random"
