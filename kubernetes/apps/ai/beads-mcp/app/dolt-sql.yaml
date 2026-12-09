@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: docker.io/dolthub/dolt-sql-server
-              tag: 2.7.9@sha256:b7dd57758d365e0de745b8d22244a1e36bcf785919f56cbdb5d1ea06bab80012
+              tag: 2.8.0@sha256:8d064ef15603b1c6ac03adfe8eff0634fb4b9d7e2d81a7c17b30e1d73a5d9d08
             env:
               TZ: ${TIMEZONE}
               # The entrypoint only applies these on an empty /var/lib/dolt;
