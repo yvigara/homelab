@@ -38,7 +38,7 @@ spec:
           init:
             image: &app_image
               repository: ghcr.io/yvigara/open-knowledge
-              tag: 0.89.17@sha256:04f9bb9a088fa104f5c4e7428509118a9152dac61bf79012399ee3283f21a36f
+              tag: 0.89.23@sha256:df31807a5d815827f62e3eeeebc1846d3c61f26f3917d3af5be49c6a18190e4d
             env:
               HOME: &home_dir /home/ok
             command:
