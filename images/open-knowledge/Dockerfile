@@ -8,7 +8,7 @@ FROM node:26-alpine
 
 RUN apk add --no-cache \
   ca-certificates \
-  git=~2.54
+  git=~2.56
 
 # renovate: datasource=npm depName=@inkeep/open-knowledge
 ARG OK_VERSION=0.89.23
