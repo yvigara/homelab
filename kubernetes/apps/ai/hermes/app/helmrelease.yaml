@@ -27,12 +27,21 @@ spec:
             env:
               HOME: /opt/data
               HERMES_HOME: /opt/data
-              # The app container's runtime identity. init.sh remaps the image's
-              # build `hermes` (10000) to these before it chowns or installs
-              # anything, so the volume is owned by the user that actually runs
-              # the agent — see reconcile_runtime_identity in init.sh.
-              HERMES_UID: "1000"
-              HERMES_GID: "1000"
+              # The runtime identity of everything that touches /opt/data, declared
+              # once here and aliased by the app container below. The image builds
+              # `hermes` as UID/GID 10000 and /init remaps it at boot; this init
+              # container bypasses /init, so init.sh reproduces the remap before its
+              # first chown. Keep the two containers reading the same value — an
+              # anchor, not two literals that can drift apart.
+              #
+              # 1000, not the image's 10000, because the volume is shared with the
+              # code-server sidecar (ghcr.io/coder/code-server runs as `coder`, UID
+              # 1000, no runAsUser override) and /opt/data is 0700 owned by 1000.
+              # Standardising on 10000 would mean re-owning all 25 GiB and moving
+              # code-server to 10000 as well, for no gain: the remap exists for
+              # shared/bind-mounted homes, and this one is shared.
+              HERMES_UID: &hermes_uid "1000"
+              HERMES_GID: &hermes_gid "1000"
               # renovate: datasource=github-releases depName=jdx/mise
               MISE_VERSION: v2026.11.8
               MISE_INSTALL_PATH: /opt/data/.local/bin/mise
@@ -59,9 +68,9 @@ spec:
             # profile's own .env - see externalsecret.yaml.
             env:
               TZ: ${TIMEZONE}
-              HERMES_GID: "1000"
+              HERMES_GID: *hermes_gid
               HERMES_HOME: /opt/data
-              HERMES_UID: "1000"
+              HERMES_UID: *hermes_uid
               # The legacy s6 dashboard slot stays switched off: the gateway's own
               # Webapp (webapp.* in config.yaml, port 9120) is the web surface, and
               # the old dashboard only shows a "this moves to the web app" banner.
