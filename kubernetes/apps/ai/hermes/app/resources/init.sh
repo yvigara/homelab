@@ -57,6 +57,13 @@ declare -rA PLUGINS=(
   [claude-subscription-directsdk-experimental]="NousResearch/hermes-plugin-claude-subscription-directsdk"
   # memory.provider: memini.
   [memini]="eleboucher/memini-hermes"
+  # The `camofox` toolset (browser_navigate/snapshot/click/... against the
+  # camofox-browser REST server). Camofox left core in v1.0.x: without this
+  # plugin, `camofox` in platform_toolsets is an unknown toolset and the agent
+  # has no browser at all, because core's `browser` (browser_exec) is disabled
+  # in config.yaml. A catalog name rather than owner/repo: the image's
+  # plugin-catalog pins the SHA, and the monorepo path is resolved for you.
+  [camofox]="camofox"
 )
 # The init container does not get the app container's PATH.
 readonly HERMES_PATH=/opt/hermes/bin:/opt/hermes/.venv/bin:/usr/local/bin:/usr/bin:/bin

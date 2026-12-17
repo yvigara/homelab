@@ -35,6 +35,32 @@ top of `main()` before anything is chowned or installed; without it every
 volume to an account the agent does not run as, and re-breaks on each boot the
 directories the app container had already healed (`~/.config`, the mise tree).
 
+## Plugins: installed by `init.sh`, enabled by `config.yaml`
+
+Two halves that must both exist — `plugins.enabled` is an allow-list over code
+that is already on disk, it does not install anything:
+
+| Plugin | Installed by | Enabled in |
+| --- | --- | --- |
+| `claude-subscription-directsdk-experimental` | `init.sh` `PLUGINS` | base + every profile |
+| `memini` | `init.sh` `PLUGINS` | base + every profile except `morbo` |
+| `buzz-platform` | image / hand-cloned | base + `amy`, `bender` |
+| `kanban-card` | image / hand-cloned | base only |
+| `camofox` | `init.sh` `PLUGINS` | base only |
+
+The install is container-wide, the enable is per home — a profile that should
+not have a plugin simply leaves it out of its own list, which is why the columns
+differ.
+
+`camofox` is the odd one and the reason `init.sh` lists it. Until v1.0.x Camofox
+was built into core and the `camofox` toolset was always available; now core
+ships only `browser` (browser_exec, disabled here) and the `browser_*` tools
+come from the plugin. Without it, `camofox` in `platform_toolsets` is an
+unknown toolset and the agent has no browser at all. The plugin is installed by
+its catalog name, so the SHA follows the image's `plugin-catalog/`, and
+enabling it in the base config makes `hermes doctor` report `✓ camofox` — it
+only needs `CAMOFOX_URL` and `CAMOFOX_API_KEY` from the container env.
+
 ## Container environment vs. the agent's own settings
 
 Hermes resolves settings in this order:
