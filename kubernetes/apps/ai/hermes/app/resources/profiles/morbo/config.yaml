@@ -1,15 +1,15 @@
 # Morbo - editorial.
 model:
-  default: deepseek-v4.1-flash:1017-cloud
+  default: deepseek-v4.1-flash:1214-cloud
   provider: custom:k8s-ollamacloud
 providers:
   k8s-ollamacloud:
     api: http://agentgateway-proxy.agentgateway-system.svc.cluster.local/ollama-cloud
     name: k8s-ollamacloud
     api_key: ${HERMES_OMLX_KEY}
-    default_model: deepseek-v4.1-flash:1017-cloud
+    default_model: deepseek-v4.1-flash:1214-cloud
     models:
-      deepseek-v4.1-flash:1017-cloud:
+      deepseek-v4.1-flash:1214-cloud:
         context_length: 1048576
       glm-5.3-flash:cloud:
   k8s-omlx:
@@ -54,7 +54,7 @@ model_overrides:
 auxiliary:
   compression:
     provider: custom:k8s-ollamacloud
-    model: deepseek-v4.1-flash:1017-cloud
+    model: deepseek-v4.1-flash:1214-cloud
   session_search:
     provider: custom:k8s-omlx
     model: Qwen3.5-9B-MLX-4bit
@@ -67,6 +67,7 @@ toolsets:
 platform_toolsets:
   cli:
     - clarify
+    - connections
     - file
     - kanban
     - skills
@@ -74,6 +75,7 @@ platform_toolsets:
     - web
   buzz:
     - clarify
+    - connections
     - file
     - kanban
     - skills
@@ -81,6 +83,7 @@ platform_toolsets:
     - web
   slack:
     - clarify
+    - connections
     - file
     - kanban
     - skills
@@ -199,4 +202,8 @@ gateway:
         unfurl_media: false
         markdown_blocks: true
         rich_blocks: true
-_config_version: 39
+_config_version: 59
+_left_core_used:
+  - camofox
+voice:
+  voice_chat_mode: chained

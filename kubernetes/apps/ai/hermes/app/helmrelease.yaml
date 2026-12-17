@@ -27,6 +27,21 @@ spec:
             env:
               HOME: /opt/data
               HERMES_HOME: /opt/data
+              # The runtime identity of everything that touches /opt/data, declared
+              # once here and aliased by the app container below. The image builds
+              # `hermes` as UID/GID 10000 and /init remaps it at boot; this init
+              # container bypasses /init, so init.sh reproduces the remap before its
+              # first chown. Keep the two containers reading the same value — an
+              # anchor, not two literals that can drift apart.
+              #
+              # 1000, not the image's 10000, because the volume is shared with the
+              # code-server sidecar (ghcr.io/coder/code-server runs as `coder`, UID
+              # 1000, no runAsUser override) and /opt/data is 0700 owned by 1000.
+              # Standardising on 10000 would mean re-owning all 25 GiB and moving
+              # code-server to 10000 as well, for no gain: the remap exists for
+              # shared/bind-mounted homes, and this one is shared.
+              HERMES_UID: &hermes_uid "1000"
+              HERMES_GID: &hermes_gid "1000"
               # renovate: datasource=github-releases depName=jdx/mise
               MISE_VERSION: v2026.11.8
               MISE_INSTALL_PATH: /opt/data/.local/bin/mise
@@ -53,11 +68,18 @@ spec:
             # profile's own .env - see externalsecret.yaml.
             env:
               TZ: ${TIMEZONE}
-              HERMES_GID: "1000"
+              HERMES_GID: *hermes_gid
               HERMES_HOME: /opt/data
-              HERMES_UID: "1000"
-              # One dashboard backend serves every agent in this container.
-              HERMES_DASHBOARD: "1"
+              HERMES_UID: *hermes_uid
+              # The legacy s6 dashboard slot stays switched off: the gateway's own
+              # Webapp (webapp.* in config.yaml, port 9120) is the web surface, and
+              # the old dashboard only shows a "this moves to the web app" banner.
+              # Leaving HERMES_DASHBOARD unset makes its run script exit 0 and its
+              # finish script park the slot, so s6 reports it down instead of
+              # restarting it forever.
+              #
+              # The three HERMES_DASHBOARD_* vars below are read by the self-hosted
+              # OIDC sign-in gate the Webapp reuses; they are not dashboard-only.
               HERMES_DASHBOARD_PUBLIC_URL: "https://hermes.${DOMAIN}"
               HERMES_DASHBOARD_OIDC_ISSUER: "https://dex.${DOMAIN}"
               HERMES_DASHBOARD_OIDC_CLIENT_ID: "hermes-dashboard-public"
@@ -99,9 +121,6 @@ spec:
             ports:
               - containerPort: &app_port 8642
                 name: gateway
-                protocol: TCP
-              - containerPort: &dashboard_port 9119
-                name: dashboard
                 protocol: TCP
               - containerPort: &webapp_port 9120
                 name: webapp
@@ -148,30 +167,20 @@ spec:
         ports:
           gateway:
             port: *app_port
-          dashboard:
-            port: *dashboard_port
           webapp:
             port: *webapp_port
           codeserver:
             port: *codeserverPort
     route:
-      public-dashboard:
-        annotations:
-          external-dns.kubernetes.io/cloudflare-proxied: "true"
-        hostnames:
-          - "hermes.${DOMAIN}"
-        parentRefs:
-          - name: traefik-public
-            namespace: network
-            sectionName: websecure
-        rules:
-          - backendRefs:
-              - identifier: app
-                port: dashboard
+      # The gateway's Webapp is the only web surface now — the legacy s6 dashboard
+      # is retired, so nothing points at 9119 any more. Both the canonical host (the
+      # one the old dashboard owned, so existing bookmarks keep working) and the
+      # hermes-app host the Webapp has answered on since it landed serve it.
       webapp:
         annotations:
           external-dns.kubernetes.io/cloudflare-proxied: "true"
         hostnames:
+          - "hermes.${DOMAIN}"
           - "hermes-app.${DOMAIN}"
         parentRefs:
           - name: traefik-public

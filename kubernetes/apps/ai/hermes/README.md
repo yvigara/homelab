@@ -1,12 +1,12 @@
 # hermes
 
 [Hermes Agent](https://github.com/NousResearch/hermes-agent) — one pod in `ai`,
-running the gateway, the web dashboard and a code-server sidecar off a single
-25 GiB `openebs-hostpath` volume at `/opt/data`.
+running the gateway, the gateway's Webapp (the browser surface) and a
+code-server sidecar off a single 25 GiB `openebs-hostpath` volume at `/opt/data`.
 
 | Piece | Where it comes from |
 | --- | --- |
-| Agent + dashboard | `app/helmrelease.yaml`, image `nousresearch/hermes-agent` |
+| Agent + Webapp | `app/helmrelease.yaml`, image `nousresearch/hermes-agent` |
 | Agent config | `app/resources/config.yaml` → `/opt/data/config.yaml` |
 | Agent profiles | `app/resources/profiles/<name>/` → `/opt/data/profiles/<name>/` (config + env only) |
 | Volume bootstrap | `app/resources/init.sh`, run by the init container |
@@ -27,6 +27,40 @@ highlighting and a shell script indented eighteen columns inside a Helm values
 block. It now sits next to `git-init.sh` in `app/resources/` and reaches the
 container through the same generated ConfigMap, mounted at `/run/config/`.
 
+Because it *is* the container's command, the image's `/init` never runs here —
+and `/init` is what remaps `hermes` from the image's build UID (10000) to
+`HERMES_UID`/`HERMES_GID`. So `reconcile_runtime_identity` does that remap at the
+top of `main()` before anything is chowned or installed; without it every
+`chown hermes`, `install -o hermes` and `su - hermes` in this script hands the
+volume to an account the agent does not run as, and re-breaks on each boot the
+directories the app container had already healed (`~/.config`, the mise tree).
+
+## Plugins: installed by `init.sh`, enabled by `config.yaml`
+
+Two halves that must both exist — `plugins.enabled` is an allow-list over code
+that is already on disk, it does not install anything:
+
+| Plugin | Installed by | Enabled in |
+| --- | --- | --- |
+| `claude-subscription-directsdk-experimental` | `init.sh` `PLUGINS` | base + every profile |
+| `memini` | `init.sh` `PLUGINS` | base + every profile except `morbo` |
+| `buzz-platform` | image / hand-cloned | base + `amy`, `bender` |
+| `kanban-card` | image / hand-cloned | base only |
+| `camofox` | `init.sh` `PLUGINS` | base only |
+
+The install is container-wide, the enable is per home — a profile that should
+not have a plugin simply leaves it out of its own list, which is why the columns
+differ.
+
+`camofox` is the odd one and the reason `init.sh` lists it. Until v1.0.x Camofox
+was built into core and the `camofox` toolset was always available; now core
+ships only `browser` (browser_exec, disabled here) and the `browser_*` tools
+come from the plugin. Without it, `camofox` in `platform_toolsets` is an
+unknown toolset and the agent has no browser at all. The plugin is installed by
+its catalog name, so the SHA follows the image's `plugin-catalog/`, and
+enabling it in the base config makes `hermes doctor` report `✓ camofox` — it
+only needs `CAMOFOX_URL` and `CAMOFOX_API_KEY` from the container env.
+
 ## Container environment vs. the agent's own settings
 
 Hermes resolves settings in this order:
@@ -40,9 +74,10 @@ for things that belong to the agent running in it.
 
 **In the container env** (`app/helmrelease.yaml`, `cluster-vars`,
 `hermes-secret`): the model provider key, the memini/searxng/camofox endpoints,
-the MCP credentials, the git identity, `HERMES_HOME`, `HERMES_UID`/`GID`, and
-the dashboard, which is a machine-level surface rather than an agent-level one.
-These are defined once and interpolate into `config.yaml` as `${...}`.
+the MCP credentials, the git identity, `HERMES_UID`/`GID`, and the Webapp's
+public URL plus OIDC sign-in settings, which are machine-level surfaces rather
+than agent-level ones. These are defined once and interpolate into `config.yaml`
+as `${...}`.
 
 One of these is `ENABLE_CLAUDEAI_MCP_SERVERS=false`, and it is there to keep the
 Claude Code CLI from fetching the account's claude.ai connectors. The
@@ -108,10 +143,12 @@ the volume survives every restart and every Flux reconcile; nothing here will
 overwrite it, and nothing here will recreate it if it is deleted.
 
 The alternative — one Deployment per profile — buys resource isolation at the
-cost of eleven copies of the manifest, eleven volumes and eleven dashboards.
-Upstream recommends the single container, and the dashboard here is already
+cost of eleven copies of the manifest, eleven volumes and eleven web surfaces.
+Upstream recommends the single container, and the Webapp here is already
 machine-level: it serves *every* co-located profile through the switcher in its
 sidebar, so a new profile is reachable at `hermes.<domain>` the moment it exists.
+`hermes.<domain>` and `hermes-app.<domain>` are both routed to it — the first
+because the legacy dashboard answered there and the bookmarks still do.
 
 ### What profiles share
 

@@ -1,14 +1,14 @@
 model:
-  default: deepseek-v4.1-flash:1017-cloud
+  default: deepseek-v4.1-flash:1214-cloud
   provider: custom:k8s-ollamacloud
 providers:
   k8s-ollamacloud:
     api: http://agentgateway-proxy.agentgateway-system.svc.cluster.local/ollama-cloud
     name: k8s-ollamacloud
     api_key: ${HERMES_OMLX_KEY}
-    default_model: deepseek-v4.1-flash:1017-cloud
+    default_model: deepseek-v4.1-flash:1214-cloud
     models:
-      deepseek-v4.1-flash:1017-cloud:
+      deepseek-v4.1-flash:1214-cloud:
         context_length: 1048576
       glm-5.3-flash:cloud:
   k8s-omlx:
@@ -56,7 +56,7 @@ fallback_providers:
 auxiliary:
   compression:
     provider: custom:k8s-ollamacloud
-    model: deepseek-v4.1-flash:1017-cloud
+    model: deepseek-v4.1-flash:1214-cloud
   vision:
     provider: custom:k8s-omlx
     model: gemma-4-e4b-it-qat-OptiQ-4bit
@@ -188,10 +188,11 @@ display:
       tool_progress: "off"
 plugins:
   enabled:
-    - claude-subscription-directsdk-experimental
-    - memini
     - buzz-platform
+    - camofox
+    - claude-subscription-directsdk-experimental
     - kanban-card
+    - memini
   auto_apply: true
   auto_update_check_hours: 3
 memory:
@@ -275,12 +276,12 @@ webapp:
   enabled: true
   host: 0.0.0.0
   port: 9120
-  public_url: https://hermes-app.${DOMAIN}
+  public_url: https://hermes.${DOMAIN}
 dashboard:
   oauth:
     provider: self-hosted
     self_hosted:
-      client_id: hermes-dashboard
+      client_id: hermes-dashboard-public
   kanban:
     lane_by_profile: true
     render_markdown: true
@@ -295,7 +296,7 @@ slack:
   strict_mention: false
   thread_require_mention: false
   reaction_triggers: true
-_config_version: 52
+_config_version: 59
 _left_core_used:
   - camofox
 _left_core_installed:
@@ -305,3 +306,5 @@ known_plugin_toolsets:
     - camofox
 _left_core_scoped:
   - camofox
+voice:
+  voice_chat_mode: chained

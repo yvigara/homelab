@@ -9,6 +9,44 @@ readonly DATA_DIR=/opt/data
 # Where the pre-overwrite copies go. On the persistent volume, so a snapshot survives
 # the restart that produced it and the previous state stays recoverable afterwards.
 readonly BACKUP_DIR="${DATA_DIR}/backups/config"
+
+# The image builds its `hermes` account with UID/GID 10000; the app container
+# remaps it to HERMES_UID/HERMES_GID at boot (docker/stage2-hook.sh) because the
+# volume is mounted by a runtime user that must be able to write it. This init
+# container runs the same image but bypasses /init (its command is this script),
+# so that remap never happens here: `hermes` still resolves to the build UID.
+# Every `chown hermes`, `install -o hermes` and `su - hermes` below would then
+# hand the volume to an account the runtime is not — and, worse, re-own on each
+# boot the paths the app had already healed, while the app's `.hermes-uid-remap`
+# marker still claims the walk is done. Reproduce the remap first so both
+# containers agree on who owns $DATA_DIR.
+readonly RUN_UID="${HERMES_UID:-1000}"
+readonly RUN_GID="${HERMES_GID:-1000}"
+
+reconcile_runtime_identity() {
+  local original_home staging
+  if [[ "$(/usr/bin/id -u hermes)" != "$RUN_UID" ]]; then
+    # usermod would otherwise treat $DATA_DIR as the home to touch; point it at
+    # private scratch for the change and put it back, as stage2-hook.sh does.
+    original_home=$(getent passwd hermes | cut -d: -f6)
+    [[ -n ${original_home} ]] || original_home=${DATA_DIR}
+    staging=$(mktemp -d /tmp/hermes-uid-remap.XXXXXX)
+    chmod 700 "${staging}"
+    usermod -d "${staging}" hermes
+    usermod -u "$RUN_UID" hermes
+    usermod -d "${original_home}" hermes
+    rm -rf "${staging}"
+  fi
+  if [[ "$(getent group hermes | cut -d: -f3)" != "$RUN_GID" ]]; then
+    if getent group hermes >/dev/null; then
+      groupmod -g "$RUN_GID" hermes
+    else
+      groupadd -g "$RUN_GID" hermes
+    fi
+    usermod -g "$RUN_GID" hermes
+  fi
+}
+
 # Plugins installed into every Hermes home. Value is "owner/repo" or
 # "owner/repo@<40-char commit sha>". An unpinned entry is installed once and then
 # moved by the gateway's auto-update (plugins.auto_apply in config.yaml); a pinned
@@ -19,6 +57,13 @@ declare -rA PLUGINS=(
   [claude-subscription-directsdk-experimental]="NousResearch/hermes-plugin-claude-subscription-directsdk"
   # memory.provider: memini.
   [memini]="eleboucher/memini-hermes"
+  # The `camofox` toolset (browser_navigate/snapshot/click/... against the
+  # camofox-browser REST server). Camofox left core in v1.0.x: without this
+  # plugin, `camofox` in platform_toolsets is an unknown toolset and the agent
+  # has no browser at all, because core's `browser` (browser_exec) is disabled
+  # in config.yaml. A catalog name rather than owner/repo: the image's
+  # plugin-catalog pins the SHA, and the monorepo path is resolved for you.
+  [camofox]="camofox"
 )
 # The init container does not get the app container's PATH.
 readonly HERMES_PATH=/opt/hermes/bin:/opt/hermes/.venv/bin:/usr/local/bin:/usr/bin:/bin
@@ -56,7 +101,7 @@ install_config() {
 
 install_mise() {
   mkdir -p "${DATA_DIR}"/.config/mise "${DATA_DIR}"/.local/{bin,share/mise,state/mise} \
-    "${DATA_DIR}"/.cache/mise
+    "${DATA_DIR}"/.cache/mise "${DATA_DIR}"/backups/config
   cp "${CONFIG_DIR}/mise.toml" "${DATA_DIR}/.config/mise/config.toml"
 
   # no-ops when $MISE_INSTALL_PATH is already at $MISE_VERSION
@@ -72,7 +117,8 @@ install_mise() {
 
   chown -R hermes:hermes "${DATA_DIR}"/.bashrc "${DATA_DIR}"/.config \
     "${DATA_DIR}"/.local/bin/mise "${DATA_DIR}"/.local/share/mise \
-    "${DATA_DIR}"/.local/state/mise "${DATA_DIR}"/.cache "${DATA_DIR}"/.profile
+    "${DATA_DIR}"/.local/state/mise "${DATA_DIR}"/.cache "${DATA_DIR}"/.profile \
+    "${DATA_DIR}"/backups
   su - hermes -c "$MISE_INSTALL_PATH install"
 }
 
@@ -132,6 +178,7 @@ install_plugins() {
 }
 
 main() {
+  reconcile_runtime_identity
   install_config
   install_mise
   bash "${CONFIG_DIR}/git-init.sh"
