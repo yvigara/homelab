@@ -269,8 +269,8 @@ gateway:
         rich_blocks: true
 # Desktop workspace in a browser, served by the gateway on its own listener.
 # A non-loopback host and public_url both engage the dashboard sign-in gate,
-# which reuses the self-hosted OIDC provider below (Dex). The callback is
-# <public_url>/auth/callback and must be registered on the Dex client.
+# which authenticates against Nous Portal (see dashboard.oauth below). The
+# callback is <public_url>/auth/callback and is registered on the Portal client.
   multiplex_profiles: true
 webapp:
   enabled: true
@@ -279,9 +279,13 @@ webapp:
   public_url: https://hermes.${DOMAIN}
 dashboard:
   oauth:
-    provider: self-hosted
-    self_hosted:
-      client_id: hermes-dashboard-public
+    # Nous Portal OAuth, the client registered at portal.nousresearch.com/
+    # local-dashboards for https://hermes.${DOMAIN}/auth/callback. The bundled
+    # `nous` plugin auto-registers from client_id alone — no issuer, no
+    # self_hosted block, no OIDC env vars — and single_account means only the
+    # Nous account that owns this client can sign in. The value arrives through
+    # hermes-secret as HERMES_PORTAL_CLIENT_ID so the id stays out of git.
+    client_id: ${HERMES_PORTAL_CLIENT_ID}
   kanban:
     lane_by_profile: true
     render_markdown: true
