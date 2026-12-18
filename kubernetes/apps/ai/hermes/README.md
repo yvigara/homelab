@@ -61,6 +61,43 @@ its catalog name, so the SHA follows the image's `plugin-catalog/`, and
 enabling it in the base config makes `hermes doctor` report `✓ camofox` — it
 only needs `CAMOFOX_URL` and `CAMOFOX_API_KEY` from the container env.
 
+## Web sign-in: Nous Portal
+
+`hermes.<domain>` and `hermes-app.<domain>` sit behind the gateway Webapp's
+sign-in gate. The gate authenticates against **Nous Portal**: `config.yaml`
+carries only
+
+```yaml
+dashboard:
+  oauth:
+    client_id: ${HERMES_PORTAL_CLIENT_ID}
+```
+
+and the bundled `nous` plugin does the rest — it discovers the Portal's
+endpoints itself and auto-registers as soon as a client id shaped
+`agent:{instance_id}` is present. No `self_hosted` block, no issuer, no
+`HERMES_DASHBOARD_OIDC_*` vars; those belonged to the Dex OIDC provider this
+replaced.
+
+The client id is minted in the Portal, not here: **portal.nousresearch.com →
+Local Dashboards → new client**, redirect URI
+`https://hermes.${DOMAIN}/auth/callback`. It is public (it is a client id, not a
+secret) but it lives in `hermes-secret` beside the other Portal-issued values so
+the id never has to be edited into git. `HERMES_PORTAL_CLIENT_ID` → the
+container env → `${HERMES_PORTAL_CLIENT_ID}` in `config.yaml`.
+
+Two consequences worth knowing:
+
+- `single_account` is true for this provider: only the Nous account that owns
+  the client can sign in, which is why `hermes doctor` no longer prints the
+  "can admit more than one account" warning it printed under self-hosted OIDC.
+- The gate is fail-closed. With the client id missing or malformed the `nous`
+  provider refuses to register, the gateway's Webapp listener refuses to start
+  (s6 parks it; `hermes webapp --status` names the reason), and CLI/TUI/local
+  Desktop keep working. The Dex static client `hermes-dashboard-public` is still
+  in `kubernetes/core/network/dex` as a fallback until this has been verified
+  once in the running pod.
+
 ## Container environment vs. the agent's own settings
 
 Hermes resolves settings in this order:
@@ -75,9 +112,9 @@ for things that belong to the agent running in it.
 **In the container env** (`app/helmrelease.yaml`, `cluster-vars`,
 `hermes-secret`): the model provider key, the memini/searxng/camofox endpoints,
 the MCP credentials, the git identity, `HERMES_UID`/`GID`, and the Webapp's
-public URL plus OIDC sign-in settings, which are machine-level surfaces rather
-than agent-level ones. These are defined once and interpolate into `config.yaml`
-as `${...}`.
+public URL plus the Nous Portal sign-in client, which are machine-level surfaces
+rather than agent-level ones. These are defined once and interpolate into
+`config.yaml` as `${...}`.
 
 One of these is `ENABLE_CLAUDEAI_MCP_SERVERS=false`, and it is there to keep the
 Claude Code CLI from fetching the account's claude.ai connectors. The

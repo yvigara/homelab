@@ -78,11 +78,11 @@ spec:
               # finish script park the slot, so s6 reports it down instead of
               # restarting it forever.
               #
-              # The three HERMES_DASHBOARD_* vars below are read by the self-hosted
-              # OIDC sign-in gate the Webapp reuses; they are not dashboard-only.
-              HERMES_DASHBOARD_PUBLIC_URL: "https://hermes.${DOMAIN}"
-              HERMES_DASHBOARD_OIDC_ISSUER: "https://dex.${DOMAIN}"
-              HERMES_DASHBOARD_OIDC_CLIENT_ID: "hermes-dashboard-public"
+              # There are no HERMES_DASHBOARD_OIDC_* vars any more: the sign-in
+              # gate is Nous Portal (dashboard.oauth.client_id in config.yaml,
+              # fed by HERMES_PORTAL_CLIENT_ID from hermes-secret), not Dex. The
+              # Webapp's own public URL comes from webapp.public_url, so the
+              # legacy dashboard's override is not needed either.
               MEMINI_BASE_URL: http://memini.ai.svc.cluster.local:8080
               MEMINI_API_KEY:
                 valueFrom:
