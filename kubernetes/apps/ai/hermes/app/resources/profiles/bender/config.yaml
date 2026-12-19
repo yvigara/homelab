@@ -147,6 +147,7 @@ display:
       tool_progress: "off"
 plugins:
   enabled:
+    - web-defuddle
     - buzz-platform
     - claude-subscription-directsdk-experimental
     - hermes-mobile-app-connector
@@ -157,6 +158,7 @@ memory:
   memory_enabled: false
 web:
   search_backend: searxng
+  extract_backend: defuddle
 security:
   allow_private_urls: false
   redact_secrets: true

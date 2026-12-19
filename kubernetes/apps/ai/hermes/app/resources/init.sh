@@ -72,6 +72,7 @@ declare -rA PLUGINS=(
   # POST /api/plugins/hermes-mobile-app-connector/pair, so no relay URL or
   # install key is configured here.
   [hermes-mobile-app-connector]="hermes-mobile-app-connector"
+  [web-defuddle]="web-defuddle"
 )
 # The init container does not get the app container's PATH.
 readonly HERMES_PATH=/opt/hermes/bin:/opt/hermes/.venv/bin:/usr/local/bin:/usr/bin:/bin
