@@ -112,6 +112,27 @@ install_mise() {
   mkdir -p "${DATA_DIR}"/.config/mise "${DATA_DIR}"/.local/{bin,share/mise,state/mise} \
     "${DATA_DIR}"/.cache/mise "${DATA_DIR}"/backups/config
   cp "${CONFIG_DIR}/mise.toml" "${DATA_DIR}/.config/mise/config.toml"
+  if [[ -f ${CONFIG_DIR}/mise.lock ]]; then
+    install -m 0644 "${CONFIG_DIR}/mise.lock" "${DATA_DIR}/.config/mise/mise.lock"
+  fi
+  if [[ -d ${CONFIG_DIR}/mise-locks ]]; then
+    install -d -m 0755 \
+      "${DATA_DIR}/.config/mise/locks/npm-defuddle/0.19.13" \
+      "${DATA_DIR}/.config/mise/locks/npm-firecrawl-anydoc/0.2.5" \
+      "${DATA_DIR}/.config/mise/locks/npm-zvec-zvec-grep/0.3.1~f3b64e90"
+    install -m 0644 "${CONFIG_DIR}/mise-locks/defuddle-aube-lock.yaml" \
+      "${DATA_DIR}/.config/mise/locks/npm-defuddle/0.19.13/aube-lock.yaml"
+    install -m 0644 "${CONFIG_DIR}/mise-locks/defuddle-package.json" \
+      "${DATA_DIR}/.config/mise/locks/npm-defuddle/0.19.13/package.json"
+    install -m 0644 "${CONFIG_DIR}/mise-locks/anydoc-aube-lock.yaml" \
+      "${DATA_DIR}/.config/mise/locks/npm-firecrawl-anydoc/0.2.5/aube-lock.yaml"
+    install -m 0644 "${CONFIG_DIR}/mise-locks/anydoc-package.json" \
+      "${DATA_DIR}/.config/mise/locks/npm-firecrawl-anydoc/0.2.5/package.json"
+    install -m 0644 "${CONFIG_DIR}/mise-locks/zvec-aube-lock.yaml" \
+      "${DATA_DIR}/.config/mise/locks/npm-zvec-zvec-grep/0.3.1~f3b64e90/aube-lock.yaml"
+    install -m 0644 "${CONFIG_DIR}/mise-locks/zvec-package.json" \
+      "${DATA_DIR}/.config/mise/locks/npm-zvec-zvec-grep/0.3.1~f3b64e90/package.json"
+  fi
 
   # no-ops when $MISE_INSTALL_PATH is already at $MISE_VERSION
   curl -fsSL https://mise.run | sh
