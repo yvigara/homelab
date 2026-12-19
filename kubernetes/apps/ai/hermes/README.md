@@ -110,6 +110,22 @@ Two consequences worth knowing:
   in `kubernetes/core/network/dex` as a fallback until this has been verified
   once in the running pod.
 
+### Why browser sessions ended on restart (fsGroup)
+
+The gateway keeps its browser credential in `webapp/session-token`, mode 0600,
+and binds every browser login to it. Hermes refuses a credential another OS user
+could read and mints a new one instead, which signs every browser out.
+
+`fsGroup` used to be 10000 (the image's build gid), but kubelet's fsGroup walk
+runs whenever the volume root's group differs from fsGroup — and it chgrps every
+file to fsGroup *and* copies the owner's rw bits onto the group (0600 -> 0660).
+So on every pod start the 0600 token became group-readable and hermes rotated
+it. That is why a restart forced a fresh sign-in (and it also left `.env`,
+`auth.json` and `mcp-tokens/*` group-readable to the code-server sidecar).
+
+`fsGroup` is now 1000, matching the runtime group (`HERMES_GID`) and the volume
+root, so the walk is a no-op on boot and 0600 files stay 0600.
+
 ## Container environment vs. the agent's own settings
 
 Hermes resolves settings in this order:
