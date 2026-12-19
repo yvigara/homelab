@@ -185,6 +185,19 @@ install_plugins() {
   done
 }
 
+install_local_plugins() {
+  local home src name
+  [[ -d /run/config/plugins ]] || return 0
+  for home in "${DATA_DIR}" "${DATA_DIR}"/profiles/*/; do
+    home=${home%/}
+    for src in /run/config/plugins/*/; do
+      name=$(basename "${src}")
+      install -d -m 0755 -o hermes -g hermes "${home}/plugins/${name}"
+      install -m 0644 -o hermes -g hermes "${src}"* "${home}/plugins/${name}/"
+    done
+  done
+}
+
 main() {
   reconcile_runtime_identity
   install_config
@@ -197,6 +210,7 @@ main() {
   bash "${CONFIG_DIR}/sync-cron-scripts.sh" ||
     echo "[init] WARNING: sync-cron-scripts.sh failed — using the checkout as-is" >&2
   bash "${CONFIG_DIR}/profiles-init.sh"
+  install_local_plugins
   install_plugins
 }
 

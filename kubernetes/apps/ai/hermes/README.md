@@ -48,6 +48,7 @@ that is already on disk, it does not install anything:
 | `kanban-card` | image / hand-cloned | base only |
 | `camofox` | `init.sh` `PLUGINS` | base only |
 | `hermes-mobile-app-connector` | `init.sh` `PLUGINS` | base + every profile |
+| `searxng-mcp` | `init.sh` `install_local_plugins` (`resources/plugins/`) | base + every profile |
 
 The install is container-wide, the enable is per home — a profile that should
 not have a plugin simply leaves it out of its own list, which is why the columns
@@ -122,7 +123,7 @@ shape for things that belong to the container as a whole, and the wrong shape
 for things that belong to the agent running in it.
 
 **In the container env** (`app/helmrelease.yaml`, `cluster-vars`,
-`hermes-secret`): the model provider key, the memini/searxng/camofox endpoints,
+`hermes-secret`): the model provider key, the memini/searxng/searxng-mcp/camofox endpoints,
 the MCP credentials, the git identity, `HERMES_UID`/`GID`, and the Webapp's
 public URL plus the Nous Portal sign-in client, which are machine-level surfaces
 rather than agent-level ones. These are defined once and interpolate into

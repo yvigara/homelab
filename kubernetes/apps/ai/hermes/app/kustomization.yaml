@@ -15,6 +15,11 @@ configMapGenerator:
       - sync-cron-scripts.sh=./resources/sync-cron-scripts.sh
       - git-init.sh=./resources/git-init.sh
       - profiles-init.sh=./resources/profiles-init.sh
+  - name: hermes-plugin-searxng-mcp
+    files:
+      - plugin.yaml=./resources/plugins/searxng-mcp/plugin.yaml
+      - __init__.py=./resources/plugins/searxng-mcp/__init__.py
+      - provider.py=./resources/plugins/searxng-mcp/provider.py
   # One ConfigMap per profile, mounted as a whole directory. SOUL.md is managed
   # outside this repository; the secret half of each .env comes from the
   # hermes-profile-env Secret.

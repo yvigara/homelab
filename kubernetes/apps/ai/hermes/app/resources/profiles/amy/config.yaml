@@ -153,6 +153,7 @@ display:
       tool_progress: "off"
 plugins:
   enabled:
+    - searxng-mcp
     - buzz-platform
     - claude-subscription-directsdk-experimental
     - hermes-mobile-app-connector
@@ -221,6 +222,7 @@ gateway:
         rich_blocks: true
 web:
   search_backend: searxng
+  extract_backend: searxng-mcp
 _config_version: 59
 _left_core_used:
   - camofox

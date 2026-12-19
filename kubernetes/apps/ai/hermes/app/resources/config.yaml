@@ -188,6 +188,7 @@ display:
       tool_progress: "off"
 plugins:
   enabled:
+    - searxng-mcp
     - buzz-platform
     - camofox
     - claude-subscription-directsdk-experimental
@@ -295,6 +296,7 @@ kanban:
   default_assignee: leela
 web:
   search_backend: searxng
+  extract_backend: searxng-mcp
 stt:
   enabled: false
 slack:

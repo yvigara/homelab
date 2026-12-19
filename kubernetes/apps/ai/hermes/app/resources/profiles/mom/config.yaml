@@ -158,6 +158,7 @@ memory:
   flush_min_turns: 6
 plugins:
   enabled:
+    - searxng-mcp
     - claude-subscription-directsdk-experimental
     - hermes-mobile-app-connector
     - memini
@@ -165,6 +166,7 @@ plugins:
   auto_update_check_hours: 3
 web:
   search_backend: searxng
+  extract_backend: searxng-mcp
 security:
   allow_private_urls: false
   redact_secrets: true

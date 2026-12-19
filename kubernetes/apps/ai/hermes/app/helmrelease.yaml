@@ -90,6 +90,7 @@ spec:
                     name: hermes-secret
                     key: MEMINI_API_KEY
               SEARXNG_URL: http://searxng.ai.svc.cluster.local:8080
+              SEARXNG_MCP_URL: http://mcp-searxng.ai.svc.cluster.local:3000/mcp
               # Anti-detection browser backend; the bearer token it
               # authenticates with comes from hermes-secret (CAMOFOX_API_KEY).
               CAMOFOX_URL: http://camofox.ai.svc.cluster.local:9377
@@ -240,6 +241,14 @@ spec:
                 subPath: sync-cron-scripts.sh
               - path: /run/config/profiles-init.sh
                 subPath: profiles-init.sh
+      plugin-searxng-mcp:
+        type: configMap
+        name: hermes-plugin-searxng-mcp
+        defaultMode: 0644
+        advancedMounts:
+          hermes:
+            init:
+              - path: /run/config/plugins/searxng-mcp
       profile-amy:
         type: configMap
         name: hermes-profile-amy

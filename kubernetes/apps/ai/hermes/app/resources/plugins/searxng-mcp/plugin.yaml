@@ -1,0 +1,7 @@
+name: searxng-mcp
+version: 1.0.0
+description: "SearXNG page extraction via the mcp-searxng server (web_url_read). Requires SEARXNG_MCP_URL."
+author: yvigara
+kind: backend
+provides_web_providers:
+  - searxng-mcp
