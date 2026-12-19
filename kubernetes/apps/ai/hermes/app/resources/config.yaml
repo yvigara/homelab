@@ -295,6 +295,12 @@ kanban:
   default_assignee: leela
 web:
   search_backend: searxng
+  # SearXNG is search-only. With only search_backend set, extract autodetects
+  # and lands on SearXNG too (SEARXNG_URL is set in the container env), so
+  # web_extract fails with "SearXNG is a search-only backend". Pin an extract-
+  # capable backend: firecrawl works keyless (500 credits/mo) and the keyless
+  # ring rescues a rate-limited extract.
+  extract_backend: firecrawl
 stt:
   enabled: false
 slack:

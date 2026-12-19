@@ -11,7 +11,18 @@ spec:
   values:
     defaultPodOptions:
       securityContext:
-        fsGroup: 10000
+        # Must match the runtime group (HERMES_GID, 1000), not the image's build
+        # gid (10000). Kubelet's fsGroup walk adds group rwx derived from the
+        # owner bits to every file it re-owns, so /opt/data is owned 1000:1000
+        # but fsGroup 10000 never matches the root group: on every pod start the
+        # walk chgrps the whole volume to 10000 and widens modes (0600 -> 0660).
+        # That makes the Hermes Webapp's webapp/session-token group-readable,
+        # which Hermes refuses to serve: it mints a fresh token, ending every
+        # browser login (the sign-in cookie is bound to it), so everyone has to
+        # sign in again after each restart. It also made .env, auth.json and
+        # mcp-tokens group-readable to the sidecar. With fsGroup 1000 the root
+        # group already matches and the walk never runs.
+        fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
         seccompProfile: { type: RuntimeDefault }
     controllers:
