@@ -248,6 +248,10 @@ mcp_servers:
   prismic:
     url: https://mcp.prismic.io/mcp
     auth: oauth
+  radar:
+    url: http://radar.radar.svc.cluster.local:9280/mcp-readonly
+    headers:
+      Cf-Access-Authenticated-User-Email: ${CLUSTER_ADMIN_EMAIL_1}
 group_sessions_per_user: true
 gateway:
   message_timestamps:

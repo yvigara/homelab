@@ -20,19 +20,14 @@ spec:
     # exist only on the full /mcp endpoint. It does not restrict the UI or REST API.
     extraArgs:
       - --mcp-read-only
-    # Sign-in goes through Dex. Radar refuses to start in oidc mode without a
-    # client secret, so this is a confidential client (unlike hermes' public
-    # one); the secret comes from radar-oidc. Radar then impersonates the signed-in user
-    # (email claim) against the API server, so access comes from the RBAC in
-    # rbac.yaml, not from Radar's own ServiceAccount.
+    # Cloudflare Access sits in front of radar.${DOMAIN} and sets
+    # Cf-Access-Authenticated-User-Email on every authenticated request. Radar
+    # impersonates that email against the API server (RBAC in rbac.yaml). Hermes
+    # reaches the service directly and sends the same header.
     auth:
-      mode: oidc
-      oidc:
-        issuerURL: "https://dex.${DOMAIN}"
-        clientID: radar
-        existingSecret: radar-oidc
-        redirectURL: "https://radar.${DOMAIN}/auth/callback"
-        enablePKCE: true
+      mode: proxy
+      proxy:
+        userHeader: Cf-Access-Authenticated-User-Email
     httpRoute:
       enabled: true
       annotations:
