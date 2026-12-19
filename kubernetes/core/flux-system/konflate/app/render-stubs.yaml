@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://json.schemastore.org/kubernetes-all.json
 #
-# Stand-ins for the two objects konflate cannot see: `flux-runtime-info` is created by
+# Stand-ins for the objects konflate cannot see (plus a CRD stub, see crds.yaml): `flux-runtime-info` is created by
 # the terraform bootstrap (bootstrap/fluxcd/main.tf, runtime_info) and `cluster-secrets`
 # by bootstrap/fluxcd/secrets.tf. Every Kustomization under kubernetes/clusters
 # substitutes from them, so without them flate reports "dependency not found" for the
@@ -62,3 +62,24 @@ data:
       HERMES_DASHBOARD_CLIENT_SECRET: "ZmFrZS1oZXJtZXMtZGFzaGJvYXJkLXNlY3JldA=="
       RADAR_OIDC_CLIENT_SECRET: "ZmFrZS1yYWRhci1vaWRjLXNlY3JldA=="
       RUSTFS_OIDC_CLIENT_SECRET: "ZmFrZS1ydXN0ZnMtb2lkYy1zZWNyZXQ="
+  # The flux-operator ResourceSet dependsOn this CRD, which the Flux controllers install
+  # at runtime (not in git). Only its identity matters, so the spec is minimal.
+  crds.yaml: |
+    apiVersion: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+    metadata:
+      name: helmreleases.helm.toolkit.fluxcd.io
+    spec:
+      group: helm.toolkit.fluxcd.io
+      scope: Namespaced
+      names:
+        kind: HelmRelease
+        plural: helmreleases
+      versions:
+        - name: v2
+          served: true
+          storage: true
+          schema:
+            openAPIV3Schema:
+              type: object
+              x-kubernetes-preserve-unknown-fields: true
