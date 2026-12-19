@@ -47,6 +47,7 @@ that is already on disk, it does not install anything:
 | `buzz-platform` | image / hand-cloned | base + `amy`, `bender` |
 | `kanban-card` | image / hand-cloned | base only |
 | `camofox` | `init.sh` `PLUGINS` | base only |
+| `hermes-mobile-app-connector` | `init.sh` `PLUGINS` | base + every profile |
 
 The install is container-wide, the enable is per home — a profile that should
 not have a plugin simply leaves it out of its own list, which is why the columns
@@ -60,6 +61,17 @@ unknown toolset and the agent has no browser at all. The plugin is installed by
 its catalog name, so the SHA follows the image's `plugin-catalog/`, and
 enabling it in the base config makes `hermes doctor` report `✓ camofox` — it
 only needs `CAMOFOX_URL` and `CAMOFOX_API_KEY` from the container env.
+
+`hermes-mobile-app-connector` is the Hermes Mobile platform plugin: push
+notifications (`deliver: push`) and the `mobile_device` toolset backed by the
+paired phone. It is enabled in every home so any profile can be paired from the
+app; it stays quiet while no phone is paired. There is no relay URL or install
+key in git or env — the operator-configured `platforms.push` / `HERMES_MOBILE_PUSH_*`
+route exists, but pairing is meant to come from the app through the Webapp's
+`POST /api/plugins/hermes-mobile-app-connector/pair` (data lands in the
+profile's `plugin-data/hermes-mobile-push/`). The `mobile_device` toolset is on
+by default for every platform once the plugin loads, so it needs no
+`platform_toolsets` entry.
 
 ## Web sign-in: Nous Portal
 

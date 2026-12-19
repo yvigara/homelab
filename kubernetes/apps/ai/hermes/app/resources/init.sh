@@ -64,6 +64,14 @@ declare -rA PLUGINS=(
   # in config.yaml. A catalog name rather than owner/repo: the image's
   # plugin-catalog pins the SHA, and the monorepo path is resolved for you.
   [camofox]="camofox"
+  # Hermes Mobile: push notifications and paired-device tools (Calendar,
+  # Reminders, Health, Contacts, location, alarms) for the Hermes mobile app.
+  # Installed by its catalog name for the same reason as camofox (the image's
+  # plugin-catalog pins the SHA and resolves the monorepo subdirectory). It
+  # loads quietly until a phone pairs; pairing comes from the app via
+  # POST /api/plugins/hermes-mobile-app-connector/pair, so no relay URL or
+  # install key is configured here.
+  [hermes-mobile-app-connector]="hermes-mobile-app-connector"
 )
 # The init container does not get the app container's PATH.
 readonly HERMES_PATH=/opt/hermes/bin:/opt/hermes/.venv/bin:/usr/local/bin:/usr/bin:/bin
