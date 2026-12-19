@@ -134,6 +134,7 @@ compression:
 plugins:
   enabled:
     - claude-subscription-directsdk-experimental
+    - hermes-mobile-app-connector
   auto_apply: true
   auto_update_check_hours: 3
 memory:

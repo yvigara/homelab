@@ -191,6 +191,7 @@ plugins:
     - buzz-platform
     - camofox
     - claude-subscription-directsdk-experimental
+    - hermes-mobile-app-connector
     - kanban-card
     - memini
   auto_apply: true
