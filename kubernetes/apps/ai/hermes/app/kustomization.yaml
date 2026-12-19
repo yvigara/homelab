@@ -11,10 +11,19 @@ configMapGenerator:
     files:
       - config.yaml=./resources/config.yaml
       - mise.toml=./resources/mise.toml
+      - mise.lock=./resources/mise.lock
       - init.sh=./resources/init.sh
       - sync-cron-scripts.sh=./resources/sync-cron-scripts.sh
       - git-init.sh=./resources/git-init.sh
       - profiles-init.sh=./resources/profiles-init.sh
+  - name: hermes-mise-locks
+    files:
+      - defuddle-aube-lock.yaml=./resources/mise-locks/npm-defuddle/0.19.13/aube-lock.yaml
+      - defuddle-package.json=./resources/mise-locks/npm-defuddle/0.19.13/package.json
+      - anydoc-aube-lock.yaml=./resources/mise-locks/npm-firecrawl-anydoc/0.2.5/aube-lock.yaml
+      - anydoc-package.json=./resources/mise-locks/npm-firecrawl-anydoc/0.2.5/package.json
+      - zvec-aube-lock.yaml=./resources/mise-locks/npm-zvec-zvec-grep/0.3.1~f3b64e90/aube-lock.yaml
+      - zvec-package.json=./resources/mise-locks/npm-zvec-zvec-grep/0.3.1~f3b64e90/package.json
   # One ConfigMap per profile, mounted as a whole directory. SOUL.md is managed
   # outside this repository; the secret half of each .env comes from the
   # hermes-profile-env Secret.

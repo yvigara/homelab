@@ -1,0 +1,81 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@zvec/zvec-grep':
+        specifier: 0.3.1
+        version: 0.3.1
+
+packages:
+
+  '@zvec/zvec-grep-darwin-arm64@0.3.1':
+    resolution: {integrity: sha512-TTK+nxiBPalDjEaFy83jJYzIZFJwVIZtdJxcsKs98dQx4NwbIUNRI2p8smPMeR6anLQvY/OhxA0Cs8LYXsUXjA==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@zvec/zvec-grep-darwin-x64@0.3.1':
+    resolution: {integrity: sha512-qVNQdA01ppYnnoUWeDYPeeFgRFn9hfChqXLe7DDzm8amyeQpwR0W5+oVgHBq2+LtAgvoN0e7DtWRP31QaXccpg==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@zvec/zvec-grep-linux-arm64-gnu@0.3.1':
+    resolution: {integrity: sha512-KoCvmTGvMujxzsuVj91H50hYKWRx+E1ZaM6EGPUHaTm8438Ci+k82NiQ9v0UG51/P5hWVducyJlE4SVOfNwGKg==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@zvec/zvec-grep-linux-x64-gnu@0.3.1':
+    resolution: {integrity: sha512-C7d4qeF+szqOPOCTnGMb45SX4o9PUskMh6hOTEILNbsjqvvZOB3K2J1Ls9j2eya3mAj/2s0En9j9uSyydMMEEQ==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@zvec/zvec-grep-win32-arm64-msvc@0.3.1':
+    resolution: {integrity: sha512-WHyB45aKP/W6UKXYTww91Ibj2vNMIMnBonDWj25lJ8LdOJNRSyoRhxzJi6FD8qieAOOU9Sm9BRUDkiP1XcZ3nQ==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@zvec/zvec-grep-win32-x64-msvc@0.3.1':
+    resolution: {integrity: sha512-m+0zbw1/aNMiPjy93q0AAG+ym2S3nLugd9ov5Lm6xzOkdsyCfWpagT5Pea5MUAiUxLKWZaJ8LIeR1MYB1k/1pA==}
+    cpu: [x64]
+    os: [win32]
+
+  '@zvec/zvec-grep@0.3.1':
+    resolution: {integrity: sha512-c4MXv6UFr8YKP/UZNnjnLcyeHqrlkrhO+RdeFKmo9OiaYVgGvvaG44l4AqEzurq8C+KViKF3pHJOgIsdHjaFlg==}
+    engines: {node: '>=14.14.0'}
+    hasBin: true
+
+snapshots:
+
+  '@zvec/zvec-grep-darwin-arm64@0.3.1':
+    optional: true
+
+  '@zvec/zvec-grep-darwin-x64@0.3.1':
+    optional: true
+
+  '@zvec/zvec-grep-linux-arm64-gnu@0.3.1':
+    optional: true
+
+  '@zvec/zvec-grep-linux-x64-gnu@0.3.1':
+    optional: true
+
+  '@zvec/zvec-grep-win32-arm64-msvc@0.3.1':
+    optional: true
+
+  '@zvec/zvec-grep-win32-x64-msvc@0.3.1':
+    optional: true
+
+  '@zvec/zvec-grep@0.3.1':
+    optionalDependencies:
+      '@zvec/zvec-grep-darwin-arm64': 0.3.1
+      '@zvec/zvec-grep-darwin-x64': 0.3.1
+      '@zvec/zvec-grep-linux-arm64-gnu': 0.3.1
+      '@zvec/zvec-grep-linux-x64-gnu': 0.3.1
+      '@zvec/zvec-grep-win32-arm64-msvc': 0.3.1
+      '@zvec/zvec-grep-win32-x64-msvc': 0.3.1

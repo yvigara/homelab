@@ -230,6 +230,8 @@ spec:
                 subPath: config.yaml
               - path: /run/config/mise.toml
                 subPath: mise.toml
+              - path: /run/config/mise.lock
+                subPath: mise.lock
               - path: /run/config/git-init.sh
                 subPath: git-init.sh
               - path: /run/config/init.sh
@@ -238,6 +240,14 @@ spec:
                 subPath: sync-cron-scripts.sh
               - path: /run/config/profiles-init.sh
                 subPath: profiles-init.sh
+      mise-locks:
+        type: configMap
+        name: hermes-mise-locks
+        defaultMode: 0644
+        advancedMounts:
+          hermes:
+            init:
+              - path: /run/config/mise-locks
       profile-amy:
         type: configMap
         name: hermes-profile-amy

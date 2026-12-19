@@ -1,0 +1,12 @@
+{
+  "name": "mise-npm-install",
+  "private": true,
+  "aube": {
+    "allowBuilds": {
+      "@zvec/zvec-grep": true
+    }
+  },
+  "dependencies": {
+    "@zvec/zvec-grep": "0.3.1"
+  }
+}
