@@ -116,15 +116,20 @@ The gateway keeps its browser credential in `webapp/session-token`, mode 0600,
 and binds every browser login to it. Hermes refuses a credential another OS user
 could read and mints a new one instead, which signs every browser out.
 
-`fsGroup` used to be 10000 (the image's build gid), but kubelet's fsGroup walk
-runs whenever the volume root's group differs from fsGroup — and it chgrps every
-file to fsGroup *and* copies the owner's rw bits onto the group (0600 -> 0660).
-So on every pod start the 0600 token became group-readable and hermes rotated
-it. That is why a restart forced a fresh sign-in (and it also left `.env`,
-`auth.json` and `mcp-tokens/*` group-readable to the code-server sidecar).
+The pod used to set `fsGroup`, which makes kubelet run a recursive ownership
+walk over `/opt/data` on every boot. That walk chgrps every file to the fsGroup
+*and* copies the owner's rw bits onto the group (0600 -> 0660). Even
+`fsGroupChangePolicy: OnRootMismatch` does not skip it: kubelet only skips when
+the volume root is group-0770 with the setgid bit, and `/opt/data` is 0700 — so
+the walk ran on every start regardless of the fsGroup value, widened the 0600
+token to 0660, and Hermes rotated it. A new `fsGroup: 1000` matched the runtime
+gid but the walk still ran, because of that root-directory mode check. The same
+walk left `.env`, `auth.json` and `mcp-tokens/*` group-readable to the
+code-server sidecar.
 
-`fsGroup` is now 1000, matching the runtime group (`HERMES_GID`) and the volume
-root, so the walk is a no-op on boot and 0600 files stay 0600.
+`fsGroup` is removed: every process in the pod (hermes, the gateway, code-server)
+runs as UID 1000 and owns the volume, so nothing needs kubelet's group mapping,
+and without `fsGroup` the walk does not run. 0600 files stay 0600.
 
 ## Container environment vs. the agent's own settings
 
