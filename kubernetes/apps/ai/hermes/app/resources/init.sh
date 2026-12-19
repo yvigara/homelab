@@ -108,10 +108,25 @@ install_config() {
   prune_config_backups 20 default
 }
 
+ensure_mise_sidecars() {
+  local lock="${DATA_DIR}/.config/mise/mise.lock" sidecar
+  [[ -f ${lock} ]] || return 0
+  while IFS= read -r sidecar; do
+    [[ -d ${DATA_DIR}/.config/mise/${sidecar} ]] && continue
+    echo "[init] mise lock sidecar ${sidecar} missing, regenerating the lock"
+    su - hermes -c "MISE_YES=1 $MISE_INSTALL_PATH lock -g" ||
+      echo "[init] WARNING: mise lock failed" >&2
+    return 0
+  done < <(sed -n 's/.*path = "\(locks\/[^"]*\)".*/\1/p' "${lock}")
+}
+
 install_mise() {
   mkdir -p "${DATA_DIR}"/.config/mise "${DATA_DIR}"/.local/{bin,share/mise,state/mise} \
     "${DATA_DIR}"/.cache/mise "${DATA_DIR}"/backups/config
   cp "${CONFIG_DIR}/mise.toml" "${DATA_DIR}/.config/mise/config.toml"
+  if [[ -f ${CONFIG_DIR}/mise.lock ]]; then
+    install -m 0644 "${CONFIG_DIR}/mise.lock" "${DATA_DIR}/.config/mise/mise.lock"
+  fi
 
   # no-ops when $MISE_INSTALL_PATH is already at $MISE_VERSION
   curl -fsSL https://mise.run | sh
@@ -128,7 +143,10 @@ install_mise() {
     "${DATA_DIR}"/.local/bin/mise "${DATA_DIR}"/.local/share/mise \
     "${DATA_DIR}"/.local/state/mise "${DATA_DIR}"/.cache "${DATA_DIR}"/.profile \
     "${DATA_DIR}"/backups
+  ensure_mise_sidecars
   su - hermes -c "$MISE_INSTALL_PATH install"
+  su - hermes -c "$MISE_INSTALL_PATH prune --tools --yes" ||
+    echo "[init] WARNING: mise prune failed" >&2
 }
 
 install_default_env() {

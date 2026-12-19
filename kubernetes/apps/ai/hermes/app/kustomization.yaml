@@ -11,6 +11,7 @@ configMapGenerator:
     files:
       - config.yaml=./resources/config.yaml
       - mise.toml=./resources/mise.toml
+      - mise.lock=./resources/mise.lock
       - init.sh=./resources/init.sh
       - sync-cron-scripts.sh=./resources/sync-cron-scripts.sh
       - git-init.sh=./resources/git-init.sh
