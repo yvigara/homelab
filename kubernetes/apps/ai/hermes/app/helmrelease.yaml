@@ -230,6 +230,8 @@ spec:
                 subPath: config.yaml
               - path: /run/config/mise.toml
                 subPath: mise.toml
+              - path: /run/config/mise.lock
+                subPath: mise.lock
               - path: /run/config/git-init.sh
                 subPath: git-init.sh
               - path: /run/config/init.sh
