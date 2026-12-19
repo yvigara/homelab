@@ -27,13 +27,12 @@ spec:
       publicUrl: "https://konflate-${CLUSTER_NAME}.${DOMAIN}"
       clusterPath: ./kubernetes/clusters/${ENVIRONMENT}/${CLUSTER_NAME}
       mcp: true
-      # flate reads FLATE_SUBSTITUTE_FROM (colon-separated files) for substituteFrom
-      # objects that are not in git; see render-stubs.yaml. If renders still report
-      # "dependency not found: flux-runtime-info", konflate is not passing the env
-      # through to flate (it embeds flate as a library) and needs a supply option.
+      # KONFLATE_SUPPLY (konflate >= 0.7.3) hands render-only objects to flate: the
+      # ConfigMap/Secret our Kustomizations substitute from that live outside git.
+      # A directory is read for its *.yaml files; see render-stubs.yaml.
       extraEnv:
-        - name: FLATE_SUBSTITUTE_FROM
-          value: /etc/konflate/stubs/runtime-info.yaml:/etc/konflate/stubs/cluster-secrets.yaml
+        - name: KONFLATE_SUPPLY
+          value: /etc/konflate/stubs
     secret:
       existingSecret: konflate-github-app
     # Caches, the bare git mirror and the rendered diffs. Without it every restart

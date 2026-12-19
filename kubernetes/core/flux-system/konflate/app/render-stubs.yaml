@@ -8,7 +8,7 @@
 #
 # Every value is fake (RFC 5737 addresses, example.test, zero UUIDs): they only have to
 # exist so `${VAR}` expands to the same thing on both sides of a diff. Mounted into the
-# konflate pod and handed to flate through FLATE_SUBSTITUTE_FROM (see ../helmrelease.yaml).
+# konflate pod and handed to flate through KONFLATE_SUPPLY (see ../helmrelease.yaml).
 # Real values are never needed here; keep this list in step with the keys those two
 # terraform resources emit. Secret values are base64 of fake strings such as
 # `fake-dex-github-client-id`, because flate reads `.data`, not `.stringData`.

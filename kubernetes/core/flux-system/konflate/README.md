@@ -28,9 +28,12 @@ or editing the `konflate` app opens the hostname.
 
 konflate renders the cluster without cluster access, so objects created outside git are missing:
 `flux-runtime-info` (terraform bootstrap) and `cluster-secrets`. `app/render-stubs.yaml` supplies fake
-stand-ins, mounted at `/etc/konflate/stubs` and passed to flate with `FLATE_SUBSTITUTE_FROM`.
+stand-ins, mounted at `/etc/konflate/stubs` and passed to flate with `KONFLATE_SUPPLY`
+(konflate >= 0.7.3, [#783](https://github.com/home-operations/konflate/pull/783)).
 The values only need to exist so `${VAR}` expands identically on both sides of a diff.
+Supplied objects are reference-only: never part of the rendered output or applied to the cluster.
 
-If a PR still reports `dependency not found: ConfigMap/flux-system/flux-runtime-info`, konflate
-is not forwarding the env var to flate; it would need a supply option upstream. When
-terraform adds a key to either object, add a fake for it here.
+The files are read once at startup, so changing them needs a pod restart. When terraform adds a
+key to either object, add a fake for it here. If a PR reports
+`dependency not found: ConfigMap/flux-system/flux-runtime-info`, check the pod runs >= 0.7.3 and
+that every supplied object has its `metadata.namespace`.
