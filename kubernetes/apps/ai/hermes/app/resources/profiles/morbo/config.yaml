@@ -133,6 +133,7 @@ compression:
   min_tail_user_messages: 3
 plugins:
   enabled:
+    - web-defuddle
     - claude-subscription-directsdk-experimental
     - hermes-mobile-app-connector
   auto_apply: true
@@ -141,6 +142,7 @@ memory:
   memory_enabled: false
 web:
   search_backend: searxng
+  extract_backend: defuddle
 security:
   allow_private_urls: false
   redact_secrets: true

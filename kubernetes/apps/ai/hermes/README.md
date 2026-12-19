@@ -48,6 +48,7 @@ that is already on disk, it does not install anything:
 | `kanban-card` | image / hand-cloned | base only |
 | `camofox` | `init.sh` `PLUGINS` | base only |
 | `hermes-mobile-app-connector` | `init.sh` `PLUGINS` | base + every profile |
+| `web-defuddle` | `init.sh` `PLUGINS` | base + every profile |
 
 The install is container-wide, the enable is per home — a profile that should
 not have a plugin simply leaves it out of its own list, which is why the columns
