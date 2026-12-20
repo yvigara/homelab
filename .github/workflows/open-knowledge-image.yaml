@@ -51,7 +51,7 @@ jobs:
           [ "${installed#v}" = "${{ steps.meta.outputs.version }}" ] || { echo "::error::image has ${installed}" >&2; exit 1; }
           trap 'docker logs ok-smoke 2>&1 | tail -n 50 || true; docker rm -f ok-smoke >/dev/null 2>&1 || true' EXIT
           docker run -d --name ok-smoke -e OK_ALLOW_EXTERNAL=1 -p 127.0.0.1:8080:8080 "$IMAGE:smoke"
-          for i in $(seq 1 120); do
+          for _ in $(seq 1 120); do
             [ "$(docker inspect -f '{{.State.Running}}' ok-smoke)" = true ] || { echo "::error::container exited" >&2; exit 1; }
             curl -fsS --max-time 3 http://127.0.0.1:8080/healthz >/dev/null 2>&1 && exit 0
             sleep 1
