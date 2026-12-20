@@ -30,9 +30,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.pick.outputs.matrix }}
+    steps:
+      - id: pick
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          all='[{"name":"root","dir":".","branch":"mise/upgrade"},{"name":"hermes","dir":"kubernetes/apps/ai/hermes/app/resources","branch":"mise/upgrade-hermes"}]'
+          if [ "$TARGET" = all ]; then
+            echo "matrix=$all" >> "$GITHUB_OUTPUT"
+          else
+            echo "matrix=$(jq -c --arg t "$TARGET" '[.[] | select(.name == $t)]' <<< "$all")" >> "$GITHUB_OUTPUT"
+          fi
+
   mise-upgrade:
     name: mise-upgrade (${{ matrix.name }})
-    if: inputs.target == 'all' || inputs.target == matrix.name
+    needs: plan
     permissions:
       contents: write
       pull-requests: write
@@ -41,13 +57,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: root
-            dir: .
-            branch: mise/upgrade
-          - name: hermes
-            dir: kubernetes/apps/ai/hermes/app/resources
-            branch: mise/upgrade-hermes
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
