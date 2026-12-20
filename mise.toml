@@ -1,5 +1,5 @@
 [plugins]
-fnox-env = "git@github.com:jdx/mise-env-fnox"
+fnox-env = "https://github.com/jdx/mise-env-fnox"
 
 [tools]
 age = "1.4.0"
