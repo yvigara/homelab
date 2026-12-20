@@ -1,0 +1,79 @@
+name: mise-upgrade-manual
+
+# Run an upgrade on demand: pick a mise.toml, optionally limit it to named tools.
+# Scheduled upgrades of everything live in mise-upgrade.yaml.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which mise.toml to upgrade
+        type: choice
+        options:
+          - all
+          - root
+          - hermes
+        default: all
+      tools:
+        description: Tools to upgrade, space separated (empty = every tool). Opens a separate PR.
+        type: string
+        default: ""
+      bump:
+        description: Bump the versions in mise.toml, not just mise.lock
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  mise-upgrade:
+    name: mise-upgrade (${{ matrix.name }})
+    if: inputs.target == 'all' || inputs.target == matrix.name
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: root
+            dir: .
+            branch: mise/upgrade
+          - name: hermes
+            dir: kubernetes/apps/ai/hermes/app/resources
+            branch: mise/upgrade-hermes
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          working_directory: ${{ matrix.dir }}
+          install: false
+          cache: false
+      - name: Upgrade tools and open PR
+        working-directory: ${{ matrix.dir }}
+        run: |
+          branch="$BRANCH"
+          args=()
+          [ "$BUMP" = "true" ] && args+=(--bump)
+          # A narrower run gets its own branch so it doesn't replace the full PR.
+          if [ -n "$TOOLS" ]; then
+            branch="$branch-manual"
+            read -ra tools <<< "$TOOLS"
+            args+=("${tools[@]}")
+          fi
+          exec mise upgrade --pr --pr-branch "$branch" "${args[@]}"
+        env:
+          MISE_EXPERIMENTAL: 1
+          MISE_CEILING_PATHS: ${{ github.workspace }}/${{ matrix.dir }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ matrix.branch }}
+          TOOLS: ${{ inputs.tools }}
+          BUMP: ${{ inputs.bump }}
