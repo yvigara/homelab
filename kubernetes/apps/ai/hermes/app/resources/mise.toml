@@ -23,7 +23,7 @@ uv_venv_auto = "create|source"
 compile = false
 
 [tools]
-aube = "2.12.1"
+aube = "v2.13.0"
 fd = "10.5.2"
 gh = "2.108.0"
 hk = "2.18.0"
