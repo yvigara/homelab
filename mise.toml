@@ -8,6 +8,7 @@ k3sup = "0.13.14"
 fnox = { version = "v1.54.0", workflow = "release.yml" }
 bitwarden-secrets-manager = "2.1.0"
 oxfmt = "0.78.0"
+shellcheck = "0.12.0"
 "github:home-operations/flate" = "v0.8.2"
 "github:home-operations/yamlls" = "0.3.3"
 
