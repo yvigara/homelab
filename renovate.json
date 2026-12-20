@@ -34,6 +34,9 @@
   "labels": [
     "renovate"
   ],
+  "mise": {
+    "enabled": false
+  },
   "kubernetes": {
     "managerFilePatterns": [
       "/^kubernetes/.+\\.ya?ml$/"
@@ -65,13 +68,6 @@
         "required_provider"
       ],
       "groupName": "terraform providers"
-    },
-    {
-      "description": "All mise tools move together",
-      "matchManagers": [
-        "mise"
-      ],
-      "groupName": "mise"
     },
     {
       "description": "llama.cpp ships build-number tags. The bundle's apps/llamacpp preset assumes a variant segment (server-vulkan-bN) that these pins do not carry, so the variant is optional here.",

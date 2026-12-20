@@ -1,0 +1,54 @@
+name: mise-upgrade
+
+# Opens a PR that bumps the tools in each mise.toml and relocks its mise.lock.
+# See https://mise.jdx.dev/dev-tools/mise-lock.html#upgrade-pull-requests
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  mise-upgrade:
+    name: mise-upgrade (${{ matrix.name }})
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Each mise.toml gets its own branch and PR. MISE_CEILING_PATHS stops
+          # mise reading parent configs, so each run touches only its own files.
+          - name: root
+            dir: .
+            branch: mise/upgrade
+          - name: hermes
+            dir: kubernetes/apps/ai/hermes/app/resources
+            branch: mise/upgrade-hermes
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          working_directory: ${{ matrix.dir }}
+          # mise upgrade installs what it needs; skip installing every tool up front.
+          install: false
+          cache: false
+      - name: Upgrade tools and open PR
+        working-directory: ${{ matrix.dir }}
+        run: mise upgrade --bump --pr --pr-branch "$BRANCH"
+        env:
+          MISE_EXPERIMENTAL: 1
+          MISE_CEILING_PATHS: ${{ github.workspace }}/${{ matrix.dir }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ matrix.branch }}
