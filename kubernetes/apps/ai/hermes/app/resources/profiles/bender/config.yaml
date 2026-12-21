@@ -178,6 +178,10 @@ mcp_servers:
     url: http://${OLLAMA_SRV1_IP}:27124/mcp
     headers:
       Authorization: "${OBSIDIAN_AUTH_HEADER}"
+  radar:
+    url: http://radar.radar.svc.cluster.local:9280/mcp-readonly
+    headers:
+      Cf-Access-Authenticated-User-Email: ${CLUSTER_ADMIN_EMAIL_1}
 group_sessions_per_user: false
 # Engagement gating for the Slack platform. The user allowlist is not here:
 # SLACK_ALLOWED_USERS comes from this profile's own .env, since process env

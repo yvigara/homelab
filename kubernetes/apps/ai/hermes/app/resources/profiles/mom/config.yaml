@@ -199,6 +199,10 @@ mcp_servers:
       - https://api.x.com/mcp
     headers:
       Authorization: "${X_MCP_AUTH_HEADER}"
+  radar:
+    url: http://radar.radar.svc.cluster.local:9280/mcp-readonly
+    headers:
+      Cf-Access-Authenticated-User-Email: ${CLUSTER_ADMIN_EMAIL_1}
 display:
   platforms:
     buzz:
