@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git fetch *)",
+      "Bash(git pull *)",
+      "Bash(git push *)",
+      "Bash(git switch *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr diff *)",
+      "Bash(gh pr edit *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr view *)",
+      "Bash(gh run list *)",
+      "Bash(gh run view *)",
+      "Bash(mise install)",
+      "Bash(mise lock)",
+      "Bash(mise ls *)",
+      "Bash(mise x -- arbitre)",
+      "Bash(mise x -- flate build *)",
+      "Bash(mise x -- flate diff *)",
+      "Bash(mise x -- flate get *)",
+      "Bash(mise x -- flate test *)",
+      "Bash(mise x -- shellcheck *)",
+      "Bash(kubectl describe *)",
+      "Bash(kubectl events *)",
+      "Bash(kubectl get *)",
+      "Bash(kubectl kustomize *)",
+      "Bash(kubectl logs *)",
+      "Bash(kubectl top *)",
+      "Bash(flux get *)",
+      "Bash(flux logs *)"
+    ],
+    "ask": [
+      "Bash(kubectl get secret *)",
+      "Bash(kubectl get secrets *)"
+    ],
+    "deny": [
+      "Bash(git push --force)",
+      "Bash(git push --force *)",
+      "Bash(git push * --force)",
+      "Bash(git push * --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push * -f)",
+      "Bash(git push * main)",
+      "Bash(git push *:main)"
+    ]
+  },
+  "sandbox": {
+    "excludedCommands": [
+      "git commit *",
+      "git push *",
+      "kubectl *"
+    ]
+  }
+}
