@@ -34,7 +34,7 @@ storage:
     - path: /etc/rancher/k3s/config.yaml
       contents:
         inline: |
-          token: "u9eqss.e9hxy7kbs26gkqzi"
+          token: "${cluster_token}"
           # Disable Traefik during installation
 
           disable:

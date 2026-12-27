@@ -30,6 +30,7 @@ data "ct_config" "config" {
     update_group  = var.flatcar_update_group
     update_server = var.flatcar_update_server
     dns_servers   = join(" ", var.dns_servers)
+    cluster_token = var.cluster_token
   })
   pretty_print = true
   strict       = true
