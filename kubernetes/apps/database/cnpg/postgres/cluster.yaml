@@ -5,7 +5,7 @@ metadata:
   name: postgres
 spec:
   instances: 2
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-202612280809-minimal-trixie
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-202612280809-minimal-trixie
   certificates:
     serverCASecret: cluster-ca-secret
     serverTLSSecret: postgres-server-cert
