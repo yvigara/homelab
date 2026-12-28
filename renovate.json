@@ -90,6 +90,26 @@
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:-rc\\.(?<build>\\d+))?$"
     },
     {
+      "description": "CNPG operand images: follow the timestamped tags so the server is re-pulled with each rebuild, keeping it in step with the extension images. https://github.com/cloudnative-pg/postgres-containers#automated-updates-with-renovate",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/cloudnative-pg/postgresql"
+      ],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)-(?<patch>\\d+)-(?<compatibility>\\S+)$"
+    },
+    {
+      "description": "A PostgreSQL major upgrade needs every extension image moved at once, so it is planned by hand",
+      "matchPackageNames": [
+        "ghcr.io/cloudnative-pg/postgresql"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "dependencyDashboardApproval": true
+    },
+    {
       "description": "cnpg-vchord tags are '<semver>-<build timestamp>-<pg major>-<distro>'. Drop the timestamp so rebuilds of the same version are not upgrades, and hold the pg major and distro as compatibility so it stays on the running Postgres line.",
       "matchDatasources": [
         "docker"
