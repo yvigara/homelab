@@ -40,6 +40,21 @@ Two things about the tags, worth knowing before a bump:
   `yvigara/open-knowledge` fork is no longer part of the build.
 - **It is alpine**, so `kubectl exec` gets you BusyBox `sh`, not `bash`.
 
+## Held on v0 (checked 2026-12-30)
+
+Renovate proposes no upgrades because `@inkeep/open-knowledge` has had no
+release since 0.89.23 (2026-12-14). Upstream publishes v1 under a new npm name,
+[`@inkeep/openknowledge`](https://www.npmjs.com/package/@inkeep/openknowledge).
+**Do not just rename the package in the Dockerfile.** Tried with 1.3.5:
+
+- The server listens on loopback only and answers `403` to any other `Host` on
+  `/mcp` and `/readyz`, despite `OK_BIND`, `OK_ALLOW_EXTERNAL` and
+  `OK_EXTERNAL_URL`. Its error points remote users to OpenKnowledge Cloud.
+- The `ok` command and `ok init`, both used by the entrypoint, are gone.
+- `POST /mcp` answered `404`; `openknowledge mcp` is a stdio server.
+- Git sync no longer pulls or pushes
+  ([upgrade guide](https://github.com/inkeep/openknowledge/blob/main/docs/content/migrate/v0-to-v1.mdx)).
+
 ## Layout
 
 One claim, mounted twice as siblings under its root. They cannot nest: `$HOME`
