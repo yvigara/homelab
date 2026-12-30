@@ -3,5 +3,6 @@ kind: Kustomization
 namespace: nats-system
 resources:
   - ./namespace.yaml
+  - ./cluster-vars.yaml
   - ./nack/ks.yaml
   - ./nats/ks.yaml
