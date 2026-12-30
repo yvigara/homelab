@@ -163,6 +163,8 @@ mcp_servers:
   jira:
     url: https://mcp.atlassian.com/v1/mcp/authv2
     auth: oauth
+  radar:
+    url: http://radar.radar.svc.cluster.local:9280/mcp-readonly
 display:
   platforms:
     buzz:

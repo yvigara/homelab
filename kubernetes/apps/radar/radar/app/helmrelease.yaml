@@ -15,31 +15,30 @@ spec:
         namespace: flux-system
       interval: 10m
   values:
-    # The MCP server is reached through agentgateway (apps/ai/mcp). Read-only
-    # moves it to /mcp-readonly and removes the exec, helm and curl tools, which
-    # exist only on the full /mcp endpoint. It does not restrict the UI or REST API.
+    # Radar is an MCP server only: no login and no route. It reads with its own
+    # ServiceAccount, and the NetworkPolicy below is what decides who may ask.
+    # --mcp-read-only moves the endpoint to /mcp-readonly and removes the exec,
+    # helm and curl tools. The other two flags cover the UI and REST API.
     extraArgs:
       - --mcp-read-only
-    # Sign-in goes through Dex. Radar refuses to start in oidc mode without a
-    # client secret, so this is a confidential client (unlike hermes' public
-    # one); the secret comes from radar-oidc. Radar then impersonates the signed-in user
-    # (email claim) against the API server, so access comes from the RBAC in
-    # rbac.yaml, not from Radar's own ServiceAccount.
+      - --disable-exec
+      - --disable-helm-write
     auth:
-      mode: oidc
-      oidc:
-        issuerURL: "https://dex.${DOMAIN}"
-        clientID: radar
-        existingSecret: radar-oidc
-        redirectURL: "https://radar.${DOMAIN}/auth/callback"
-        enablePKCE: true
-    httpRoute:
+      mode: none
+    # The only clients: agentgateway (apps/ai/mcp) and Hermes. The UI is still
+    # reachable with `kubectl port-forward`.
+    networkPolicy:
       enabled: true
-      annotations:
-        external-dns.kubernetes.io/cloudflare-proxied: "true"
-      hostnames:
-        - "radar.${DOMAIN}"
-      parentRefs:
-        - name: traefik-public
-          namespace: network
-          sectionName: websecure
+      from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: agentgateway-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: agentgateway-proxy
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ai
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: hermes

@@ -179,6 +179,8 @@ mcp_servers:
   prismic:
     url: https://mcp.prismic.io/mcp
     auth: oauth
+  radar:
+    url: http://radar.radar.svc.cluster.local:9280/mcp-readonly
 display:
   platforms:
     buzz:
