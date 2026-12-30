@@ -22,7 +22,7 @@ RUN set -eu; \
 
 FROM python:3.13-slim-bookworm@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7
 # renovate: datasource=pypi depName=beads-mcp
-ARG BEADS_MCP_VERSION=1.5.0
+ARG BEADS_MCP_VERSION=1.5.1
 # renovate: datasource=pypi depName=mcp-proxy
 ARG MCP_PROXY_VERSION=0.15.4
 
