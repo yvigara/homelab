@@ -131,7 +131,7 @@
       "enabled": false
     },
     {
-      "description": "bd-serve image: bd must stay in step with the beads-mcp image's bd. Keep bd bumps in their own PR so that is a deliberate review.",
+      "description": "bd-serve image: a new bd can migrate the beads database, which cannot be undone, and beads-mcp must still understand its HTTP API. Keep bd bumps in their own PR so that is a deliberate review.",
       "matchFileNames": [
         "images/bd-serve/Dockerfile"
       ],

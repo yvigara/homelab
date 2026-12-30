@@ -31,7 +31,7 @@ spec:
           # HTTP execution mode: the MCP server never runs `bd` itself, it
           # calls the bd-serve sidecar over loopback, which talks to dolt-sql.
           app:
-            image: &image
+            image:
               repository: ghcr.io/nickytonline/beads-mcp
               tag: 2.2.1@sha256:2eefe31df35952d38ffb746edec8873d93d174194781c32b47f4af31c34cf5b6
             env:
@@ -74,7 +74,10 @@ spec:
                 drop:
                   - ALL
           bd-serve:
-            image: *image
+            # Same bd as images/bd-serve, plus the git that upstream lacks.
+            image:
+              repository: ghcr.io/yvigara/bd-serve
+              tag: 1.5.0@sha256:6bbe311974b58d834706bfa905937ec12441f0a57af2442f9c96cf7e212751c0
             workingDir: /data/project
             command: ["/bin/sh", "-ec"]
             # dolt-sql may still be starting; retry init instead of crashlooping.
@@ -94,6 +97,9 @@ spec:
               BEADS_PROJECT_DIR: /data/project
               BEADS_DIR: /data/project/.beads
               BD_SERVE_URL: *bd_serve_url
+              # bd won't migrate a shared server database unasked, and this
+              # sidecar is its only client. A migration cannot be undone.
+              BD_ALLOW_REMOTE_MIGRATE: "1"
               DOLT_USER:
                 valueFrom:
                   secretKeyRef:

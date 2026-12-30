@@ -1,12 +1,12 @@
 # bd-serve sidecar image for kubernetes/apps/ai/beads-mcp.
 #
 # The upstream ghcr.io/nickytonline/beads-mcp image ships bd but not git, and
-# `bd serve` needs a git repository root, so it exits immediately. This image is
-# the same bd plus git, and is used for the bd-serve container only.
+# its `bd serve` exits without it. This image is bd plus git, and is used for
+# the bd-serve container only.
 #
-# BEADS_VERSION must equal the bd bundled in the upstream beads-mcp image
-# (BEADS_VERSION in its Dockerfile at the tag pinned in the HelmRelease): bd
-# refuses a database that a newer schema has migrated. Bump both together.
+# bd can be newer than the one in the beads-mcp image: that container only
+# calls `bd serve` over HTTP. A newer bd may migrate the database schema on
+# start (BD_ALLOW_REMOTE_MIGRATE in the HelmRelease), which cannot be undone.
 FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS bd
 # renovate: datasource=github-releases depName=gastownhall/beads extractVersion=^v(?<version>.+)$
 ARG BEADS_VERSION=1.5.0
