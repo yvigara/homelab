@@ -1,11 +1,11 @@
-name: bd-serve image
+name: beads-mcp image
 
 on:
   push:
     branches: [main]
     paths:
-      - images/bd-serve/**
-      - .github/workflows/bd-serve-image.yaml
+      - images/beads-mcp/**
+      - .github/workflows/beads-mcp-image.yaml
   workflow_dispatch:
 
 permissions: {}
@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE: ghcr.io/${{ github.repository_owner }}/bd-serve
+  IMAGE: ghcr.io/${{ github.repository_owner }}/beads-mcp
 
 jobs:
   build:
@@ -35,12 +35,12 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - id: meta
         run: |
-          version=$(sed -n 's/^ARG BEADS_VERSION=//p' images/bd-serve/Dockerfile)
+          version=$(sed -n 's/^ARG BEADS_MCP_VERSION=//p' images/beads-mcp/Dockerfile)
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: images/bd-serve
+          context: images/beads-mcp
           platforms: linux/amd64,linux/arm64
           push: true
           provenance: false
