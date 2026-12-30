@@ -48,7 +48,7 @@ spec:
                 sleep 2; done;
                 exec mcp-proxy --host=0.0.0.0 --port=8080 --pass-environment
                 --allowed-host='beads-mcp.ai.svc.cluster.local:*'
-                --allowed-host='mcp.${DOMAIN}'
+                --allowed-host=beads-mcp.ai.svc.cluster.local
                 -- beads-mcp
             env:
               TZ: ${TIMEZONE}
