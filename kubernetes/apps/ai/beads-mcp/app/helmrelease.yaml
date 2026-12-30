@@ -14,7 +14,7 @@ spec:
   values:
     defaultPodOptions:
       securityContext:
-        # The image runs as `node` (1000:1000).
+        # The image runs as `bd` (1000:1000).
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
@@ -24,63 +24,21 @@ spec:
       *app :
         annotations:
           reloader.stakater.com/auto: "true"
-        # The MCP queue is per-process: release/handoff ownership checks are
-        # only safe with a single replica.
         replicas: 1
         containers:
-          # HTTP execution mode: the MCP server never runs `bd` itself, it
-          # calls the bd-serve sidecar over loopback, which talks to dolt-sql.
+          # The official beads-mcp server only speaks stdio, so mcp-proxy
+          # serves it over HTTP. It runs `bd` against dolt-sql. Built from
+          # images/beads-mcp.
           app:
-            image: &image
-              repository: ghcr.io/nickytonline/beads-mcp
-              tag: 2.2.1@sha256:2eefe31df35952d38ffb746edec8873d93d174194781c32b47f4af31c34cf5b6
-            env:
-              TZ: ${TIMEZONE}
-              PORT: &port 3000
-              LOG_LEVEL: info
-              BD_SERVE_URL: &bd_serve_url http://127.0.0.1:8742
-              BD_SERVE_TIMEOUT_MS: "30000"
-              # Cloudflare Access authenticates the caller at the edge and cloudflared
-              # re-checks it; the server verifies the same JWT again and attributes
-              # writes to it. Issuer, JWKS and audience come from beads-mcp-auth
-              # (envFrom below). Access user tokens carry `email`; service tokens do
-              # not, so their writes have no actor.
-              AUTH_JWT_HEADER: Cf-Access-Jwt-Assertion
-              AUTH_ACTOR_CLAIM: email
-            envFrom:
-              - secretRef:
-                  name: beads-mcp-auth
-            probes:
-              liveness: &probes
-                enabled: true
-                custom: true
-                spec:
-                  httpGet:
-                    path: /health
-                    port: *port
-                  periodSeconds: 30
-                  timeoutSeconds: 5
-                  failureThreshold: 5
-              readiness: *probes
-            resources:
-              requests:
-                cpu: 10m
-                memory: 128Mi
-              limits:
-                memory: 512Mi
-            securityContext: &securityContext
-              allowPrivilegeEscalation: false
-              capabilities:
-                drop:
-                  - ALL
-          bd-serve:
-            image: *image
-            workingDir: /data/project
+            image:
+              repository: ghcr.io/yvigara/beads-mcp
+              tag: 1.5.0
             command: ["/bin/sh", "-ec"]
             # dolt-sql may still be starting; retry init instead of crashlooping.
             # --init-if-missing never reinitializes an existing database.
             args:
               - >-
+                mkdir -p /data/project; cd /data/project; git init -q;
                 attempt=0;
                 until bd init --init-if-missing --external --server
                 --server-host=dolt-sql --server-port=3306
@@ -88,12 +46,19 @@ spec:
                 --prefix=task --skip-agents --skip-hooks --non-interactive; do
                 attempt=$((attempt + 1)); [ "$attempt" -lt 30 ] || exit 1;
                 sleep 2; done;
-                exec bd serve --addr=127.0.0.1:8742
+                exec mcp-proxy --host=0.0.0.0 --port=8080 --pass-environment
+                --allowed-host='beads-mcp.ai.svc.cluster.local:*'
+                --allowed-host='mcp.${DOMAIN}'
+                -- beads-mcp
             env:
               TZ: ${TIMEZONE}
-              BEADS_PROJECT_DIR: /data/project
+              BEADS_WORKING_DIR: /data/project
               BEADS_DIR: /data/project/.beads
-              BD_SERVE_URL: *bd_serve_url
+              # beads-mcp cannot tell callers apart, so all writes share a name.
+              BEADS_ACTOR: mcp
+              # bd won't migrate a shared server database unasked, and this
+              # pod is its only client. A migration cannot be undone.
+              BD_ALLOW_REMOTE_MIGRATE: "1"
               DOLT_USER:
                 valueFrom:
                   secretKeyRef:
@@ -104,13 +69,33 @@ spec:
                   secretKeyRef:
                     name: dolt-credentials
                     key: password
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /status
+                    port: &port 8080
+                    # mcp-proxy rejects Host headers it wasn't told about.
+                    httpHeaders:
+                      - name: Host
+                        value: localhost
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness: *probes
             resources:
               requests:
                 cpu: 10m
-                memory: 64Mi
+                memory: 192Mi
               limits:
-                memory: 256Mi
-            securityContext: *securityContext
+                memory: 512Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
     service:
       app:
         controller: *app
@@ -119,10 +104,9 @@ spec:
             port: *port
             appProtocol: agentgateway.dev/mcp
     persistence:
-      # bd workspace config only; the data lives in dolt-sql.
+      # bd workspace config only; the data lives in dolt-sql. Mounted one level
+      # up so that the project directory belongs to the pod user, not root.
       bd-workspace:
         type: emptyDir
-        advancedMounts:
-          *app :
-            bd-serve:
-              - path: /data/project
+        globalMounts:
+          - path: /data

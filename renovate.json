@@ -131,9 +131,9 @@
       "enabled": false
     },
     {
-      "description": "bd-serve image: bd must stay in step with the beads-mcp image's bd. Keep bd bumps in their own PR so that is a deliberate review.",
+      "description": "beads-mcp image: a new bd can migrate the beads database, which cannot be undone. Keep bd bumps in their own PR so that is a deliberate review.",
       "matchFileNames": [
-        "images/bd-serve/Dockerfile"
+        "images/beads-mcp/Dockerfile"
       ],
       "matchDatasources": [
         "github-releases"
@@ -141,10 +141,10 @@
       "matchPackageNames": [
         "gastownhall/beads"
       ],
-      "groupName": "bd-serve bd",
+      "groupName": "beads-mcp bd",
       "labels": [
         "renovate",
-        "bd-serve"
+        "beads-mcp"
       ]
     },
     {
