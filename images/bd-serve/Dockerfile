@@ -9,7 +9,7 @@
 # refuses a database that a newer schema has migrated. Bump both together.
 FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS bd
 # renovate: datasource=github-releases depName=gastownhall/beads extractVersion=^v(?<version>.+)$
-ARG BEADS_VERSION=1.4.2
+ARG BEADS_VERSION=1.5.0
 ARG TARGETARCH
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl \
