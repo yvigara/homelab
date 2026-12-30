@@ -7,7 +7,7 @@ spec:
   duration: 2160h # 90 days
   renewBefore: 240h # 10 days
   issuerRef:
-    name: ca-issuer
+    name: cluster-ca
     kind: ClusterIssuer
   usages:
     - signing
@@ -27,7 +27,7 @@ spec:
   duration: 2160h # 90 days
   renewBefore: 240h # 10 days
   issuerRef:
-    name: ca-issuer
+    name: cluster-ca
     kind: ClusterIssuer
   usages:
     - signing
@@ -48,7 +48,7 @@ spec:
   duration: 2160h # 90 days
   renewBefore: 240h # 10 days
   issuerRef:
-    name: ca-issuer
+    name: cluster-ca
     kind: ClusterIssuer
   commonName: nats-box
 ---
@@ -61,7 +61,7 @@ spec:
   duration: 2160h # 90 days
   renewBefore: 240h # 10 days
   issuerRef:
-    name: ca-issuer
+    name: cluster-ca
     kind: ClusterIssuer
   commonName: nats.nats-system.svc.cluster.local
   dnsNames:
