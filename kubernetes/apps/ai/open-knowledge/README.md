@@ -47,11 +47,13 @@ release since 0.89.23 (2026-12-14). Upstream publishes v1 under a new npm name,
 [`@inkeep/openknowledge`](https://www.npmjs.com/package/@inkeep/openknowledge).
 **Do not just rename the package in the Dockerfile.** Tried with 1.3.5:
 
-- The server listens on loopback only and answers `403` to any other `Host` on
-  `/mcp` and `/readyz`, despite `OK_BIND`, `OK_ALLOW_EXTERNAL` and
-  `OK_EXTERNAL_URL`. Its error points remote users to OpenKnowledge Cloud.
+- The server listens on loopback only and admits only a loopback `Host`, despite
+  `OK_BIND`, `OK_ALLOW_EXTERNAL` and `OK_EXTERNAL_URL`. A proxy in the same pod
+  can rewrite `Host`, `Origin` and the `ws://127.0.0.1` URLs in JSON responses;
+  with a test proxy the editor loaded and its WebSockets connected.
 - The `ok` command and `ok init`, both used by the entrypoint, are gone.
-- `POST /mcp` answered `404`; `openknowledge mcp` is a stdio server.
+- MCP over HTTP moved from `/mcp` to `/brain-mcp`.
+- `HOME` must be the running user's home directory, or the CLI refuses to start.
 - Git sync no longer pulls or pushes
   ([upgrade guide](https://github.com/inkeep/openknowledge/blob/main/docs/content/migrate/v0-to-v1.mdx)).
 
