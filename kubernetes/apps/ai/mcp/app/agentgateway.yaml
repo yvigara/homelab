@@ -49,11 +49,11 @@ spec:
           host: konflate.flux-system.svc.cluster.local
           port: 8080
           protocol: StreamableHTTP
-      # Radar runs with --mcp-read-only, which moves the endpoint to
+      # radar-mcp runs with --mcp-read-only, which moves the endpoint to
       # /mcp-readonly and drops exec/helm/curl tools entirely.
       - name: radar
         static:
-          host: radar.radar.svc.cluster.local
+          host: radar-mcp.radar.svc.cluster.local
           port: 9280
           path: /mcp-readonly
           protocol: StreamableHTTP

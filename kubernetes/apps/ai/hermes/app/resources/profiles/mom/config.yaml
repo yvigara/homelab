@@ -200,7 +200,7 @@ mcp_servers:
     headers:
       Authorization: "${X_MCP_AUTH_HEADER}"
   radar:
-    url: http://radar.radar.svc.cluster.local:9280/mcp-readonly
+    url: http://radar-mcp.radar.svc.cluster.local:9280/mcp-readonly
 display:
   platforms:
     buzz:

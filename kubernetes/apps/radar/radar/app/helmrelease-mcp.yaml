@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: radar-mcp
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: radar
+      version: 1.25.1
+      sourceRef:
+        kind: HelmRepository
+        name: skyhook
+        namespace: flux-system
+      interval: 10m
+  values:
+    # A dedicated MCP server: no login and no route. It reads with its own
+    # ServiceAccount, and the NetworkPolicy below is what decides who may ask.
+    # --mcp-read-only moves the endpoint to /mcp-readonly and removes the exec,
+    # helm and curl tools. The other two flags cover the REST API.
+    extraArgs:
+      - --mcp-read-only
+      - --disable-exec
+      - --disable-helm-write
+    auth:
+      mode: none
+    # The only clients: agentgateway (apps/ai/mcp) and Hermes.
+    networkPolicy:
+      enabled: true
+      from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: agentgateway-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: agentgateway-proxy
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ai
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: hermes
+    resources:
+      requests:
+        cpu: 50m
+        memory: 192Mi
