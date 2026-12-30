@@ -6,7 +6,7 @@ FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0
 # A newer bd may migrate the database schema on start (BD_ALLOW_REMOTE_MIGRATE
 # in the HelmRelease), which cannot be undone.
 # renovate: datasource=github-releases depName=gastownhall/beads extractVersion=^v(?<version>.+)$
-ARG BEADS_VERSION=1.5.0
+ARG BEADS_VERSION=1.5.1
 ARG TARGETARCH
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl \
