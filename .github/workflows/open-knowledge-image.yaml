@@ -47,17 +47,20 @@ jobs:
       - name: Smoke - version is pinned and first boot serves
         run: |
           set -euo pipefail
-          installed="$(docker run --rm --entrypoint ok "$IMAGE:smoke" --version | head -n 1 | tr -d '[:space:]')"
+          installed="$(docker run --rm --entrypoint openknowledge "$IMAGE:smoke" --version | head -n 1 | tr -d '[:space:]')"
           [ "${installed#v}" = "${{ steps.meta.outputs.version }}" ] || { echo "::error::image has ${installed}" >&2; exit 1; }
           trap 'docker logs ok-smoke 2>&1 | tail -n 50 || true; docker rm -f ok-smoke >/dev/null 2>&1 || true' EXIT
-          docker run -d --name ok-smoke -e OK_ALLOW_EXTERNAL=1 -p 127.0.0.1:8080:8080 "$IMAGE:smoke"
+          docker run -d --name ok-smoke -e OK_EXTERNAL_URL=https://ok.example.test -p 127.0.0.1:8080:8080 "$IMAGE:smoke"
+          up=
           for _ in $(seq 1 120); do
             [ "$(docker inspect -f '{{.State.Running}}' ok-smoke)" = true ] || { echo "::error::container exited" >&2; exit 1; }
-            curl -fsS --max-time 3 http://127.0.0.1:8080/healthz >/dev/null 2>&1 && exit 0
+            curl -fsS --max-time 3 http://127.0.0.1:8080/healthz >/dev/null 2>&1 && { up=1; break; }
             sleep 1
           done
-          echo "::error::/healthz never answered" >&2
-          exit 1
+          [ -n "$up" ] || { echo "::error::/healthz never answered" >&2; exit 1; }
+          curl -fsS --max-time 10 -H 'Host: ok.example.test' http://127.0.0.1:8080/v1/brains/local >/dev/null
+          status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -H 'Host: evil.example.test' http://127.0.0.1:8080/v1/brains/local)"
+          [ "$status" = 403 ] || { echo "::error::foreign Host got ${status}" >&2; exit 1; }
       - id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:

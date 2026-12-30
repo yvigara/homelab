@@ -156,13 +156,23 @@
         "npm"
       ],
       "matchPackageNames": [
-        "@inkeep/open-knowledge"
+        "@inkeep/openknowledge"
       ],
       "ignoreUnstable": true,
       "labels": [
         "renovate",
         "open-knowledge"
       ]
+    },
+    {
+      "description": "v1 needs new manifests, so hold the deployed tag until they land",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/yvigara/open-knowledge"
+      ],
+      "allowedVersions": "<1.0.0"
     },
     {
       "description": "Major bumps get their own PR and a visible label",
