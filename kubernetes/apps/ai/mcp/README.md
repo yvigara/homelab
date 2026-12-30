@@ -10,7 +10,7 @@ MCP servers behind agentgateway, published at `https://mcp.${DOMAIN}/mcp`.
 | `memini` | `memini.ai.svc.cluster.local:8080`, bearer from the `memini` secret |
 | `obsidian` | `${OLLAMA_SRV1_IP}:27124`, bearer from the `obsidian-mcp` secret (Bitwarden `OBSIDIAN_API_KEY`); read and write |
 | `konflate` | `konflate.flux-system:8080/mcp`, rendered Flux diffs for open PRs (read-only) |
-| `radar` | `radar.radar:9280/mcp-readonly`; Radar runs with `--mcp-read-only` |
+| `radar` | `radar-mcp.radar:9280/mcp-readonly`; a second Radar release with `--mcp-read-only` and no login; a NetworkPolicy admits only agentgateway and Hermes |
 | `flux` | `flux-operator-mcp.flux-system:9090/mcp`; `readonly: true`, `view` RBAC |
 
 The backend uses `failureMode: FailOpen`: a target that is down or rejects a call is
