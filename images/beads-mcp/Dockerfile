@@ -20,7 +20,7 @@ RUN set -eu; \
     grep " ${name}\$" checksums.txt | sha256sum -c -; \
     tar -xzf "$name" bd
 
-FROM python:3.15-slim-bookworm@sha256:d774b04182cb28e408cc2857045ca7de23fcd4e813e901ea7c7038c0f43c8017
+FROM python:3.14-slim-bookworm@sha256:4d84f2ac464feeb211ba2fdc3e8766446938404b01ab71b16171404119d20b85
 # renovate: datasource=pypi depName=beads-mcp
 ARG BEADS_MCP_VERSION=1.5.1
 # renovate: datasource=pypi depName=mcp-proxy
