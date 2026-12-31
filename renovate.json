@@ -131,6 +131,16 @@
       "enabled": false
     },
     {
+      "description": "beads-mcp image: its pinned dependencies need prebuilt wheels, as the slim base has no compiler. Raise the cap once pydantic-core ships wheels for the next Python.",
+      "matchFileNames": [
+        "images/beads-mcp/Dockerfile"
+      ],
+      "matchPackageNames": [
+        "python"
+      ],
+      "allowedVersions": "<3.15"
+    },
+    {
       "description": "beads-mcp image: a new bd can migrate the beads database, which cannot be undone. Keep bd bumps in their own PR so that is a deliberate review.",
       "matchFileNames": [
         "images/beads-mcp/Dockerfile"
