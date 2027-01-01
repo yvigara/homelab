@@ -1,0 +1,91 @@
+# OpenPencil Cloud settings. Secrets come from the environment.
+# Reference: packages/cloud/deploy/openpencil-cloud.example.toml upstream.
+schema_version = 2
+
+[deployment]
+mode = "self-hosted"
+public_url = "https://openpencil.${DOMAIN}"
+indexing = "deny"
+# Public address: nobody gets the editor without signing in.
+local_editor = false
+
+[database]
+
+[authentication.enrollment]
+# Anyone with a GitHub account can ask; an administrator lets them in.
+mode = "approval"
+notification_emails = []
+
+[authentication.mfa]
+required_for_admins = false
+totp = true
+recovery_codes = true
+trusted_device_lifetime_days = 14
+
+[authentication.providers.github]
+client_id = { from_env = "GITHUB_CLIENT_ID" }
+
+[authentication.trusted_proxies]
+headers = ["cf-connecting-ip"]
+addresses = []
+
+# Lets MCP clients such as claude.ai connect to /mcp with OAuth.
+[oauth]
+enabled = true
+
+[object_storage]
+# Browsers upload here directly. The storage namespace routes this path of the
+# editor's own hostname to RustFS (rustfs/app/httproute-openpencil.yaml).
+endpoint = "https://openpencil.${DOMAIN}"
+region = "us-east-1"
+bucket = "openpencil-files"
+force_path_style = true
+checksum_verification = "metadata"
+# Cloudflare refuses request bodies over 100 MB.
+maximum_upload_bytes = 99614720
+
+[collaboration]
+maximum_message_bytes = 1048576
+maximum_connections_per_room = 100
+
+[documents]
+retention_days = 30
+purge_grace_days = 7
+
+[email]
+transport = "none"
+
+[workers.email]
+batch_size = 50
+interval_ms = 30000
+lease_ms = 300000
+maximum_attempts = 5
+
+[workers.cleanup]
+enabled = true
+batch_size = 100
+interval_ms = 60000
+lease_ms = 300000
+
+[entitlements]
+source = "static"
+
+[entitlements.documents]
+maximum_file_bytes = 99614720
+revision_history = true
+
+[entitlements.storage]
+maximum_bytes = 10737418240
+
+[entitlements.sharing]
+links = true
+guest_view = false
+guest_edit = false
+guest_presence = false
+
+[entitlements.collaboration]
+enabled = true
+maximum_participants = 20
+
+[entitlements.services]
+enabled = false
