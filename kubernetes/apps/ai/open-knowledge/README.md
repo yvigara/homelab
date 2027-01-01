@@ -40,6 +40,23 @@ Two things about the tags, worth knowing before a bump:
   `yvigara/open-knowledge` fork is no longer part of the build.
 - **It is alpine**, so `kubectl exec` gets you BusyBox `sh`, not `bash`.
 
+## Moving to v1
+
+The [image](../../../../images/open-knowledge) now builds v1, published as
+`@inkeep/openknowledge`. **This deployment still runs 0.89.23**, and the rest of
+this file describes that. `renovate.json` holds the tag below 1.0.0 until the
+manifests move too:
+
+- v1 listens on loopback only. The image's `serve.mjs` proxies to it and admits
+  only the `Host` of `OK_EXTERNAL_URL`.
+- MCP over HTTP moves from `/mcp` to `/brain-mcp`.
+- `HOME` must be `/home/node`, the running user's home, or the CLI refuses to
+  start.
+- Git sync no longer pulls or pushes, and the version timeline starts again
+  ([upgrade guide](https://github.com/inkeep/openknowledge/blob/main/docs/content/migrate/v0-to-v1.mdx)).
+- Before first opening a v0 project, the entrypoint copies it to
+  `$HOME/openknowledge-v0-backup.tar.gz`.
+
 ## Layout
 
 One claim, mounted twice as siblings under its root. They cannot nest: `$HOME`
