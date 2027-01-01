@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: openpencil
+spec:
+  targetNamespace: ai
+  dependsOn:
+    # Owns the openpencil database, role and role password secret.
+    - name: cnpg-cluster
+      namespace: database
+    # Serves the openpencil-files bucket.
+    - name: rustfs
+      namespace: storage
+  path: ./kubernetes/apps/ai/openpencil/app
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  interval: 30m
+  retryInterval: 1m
+  timeout: 10m

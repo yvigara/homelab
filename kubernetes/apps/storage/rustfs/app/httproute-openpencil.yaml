@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/gateway.networking.k8s.io/httproute_v1.json
+# OpenPencil's browser uploads and downloads go straight to object storage with
+# signed URLs. Only its own bucket is reachable from the public hostname.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: openpencil-files
+  annotations:
+    external-dns.kubernetes.io/cloudflare-proxied: "true"
+spec:
+  hostnames:
+    - "openpencil.${DOMAIN}"
+  parentRefs:
+    - name: traefik-public
+      namespace: network
+      sectionName: websecure
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /openpencil-files
+      backendRefs:
+        - kind: Service
+          name: rustfs
+          port: 9000

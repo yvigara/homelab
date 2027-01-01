@@ -12,5 +12,6 @@ resources:
   - ./llmkube/ks.yaml
   - ./memini/ks.yaml
   - ./open-knowledge/ks.yaml
+  - ./openpencil/ks.yaml
   - ./searxng/ks.yaml
   - ./mcp/ks.yaml
